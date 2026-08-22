@@ -5,7 +5,7 @@ from components.styles import hero, metric_card
 
 def render_dashboard():
     hero(
-        "🧠 LEARNING CIVILIZATION",
+        "🧠 LEARNING AI GAME",
         "Build your personal technology tree. Learn topics, unlock branches, and watch your civilization of skills evolve.",
     )
 
@@ -23,7 +23,7 @@ def render_dashboard():
         with col:
             metric_card(label, value, sub)
 
-    st.markdown("### 🌐 Civilization Status")
+    st.markdown("### 🌐 Game Status")
     c1, c2 = st.columns([1.4, 1])
 
     with c1:

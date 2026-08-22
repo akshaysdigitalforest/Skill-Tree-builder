@@ -8,7 +8,7 @@ from components.styles import hero
 def render_settings():
     hero(
         "⚙️ SETTINGS",
-        "Manage application behavior and move your learning civilization between machines.",
+        "Manage application behavior and move your learning AI GAME between machines.",
     )
 
     st.subheader("Unlock System")

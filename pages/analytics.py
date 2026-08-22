@@ -8,7 +8,7 @@ from components.styles import hero
 def render_analytics():
     hero(
         "📊 LEARNING ANALYTICS",
-        "Measure where your learning civilization is growing and where the next investment should go.",
+        "Measure where your learning AI GAME is growing and where the next investment should go.",
     )
 
     skills = get_skills()

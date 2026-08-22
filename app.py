@@ -9,7 +9,7 @@ from pages.analytics import render_analytics
 from pages.settings import render_settings
 
 st.set_page_config(
-    page_title="Learning Civilization",
+    page_title="Learning AI GAME",
     page_icon="🌳",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -26,7 +26,7 @@ if "page" not in st.session_state:
 with st.sidebar:
     st.markdown(
         '<div class="sidebar-brand">'
-        '<div class="brand-title">🧠 LEARNING <span class="brand-accent">CIVILIZATION</span></div>'
+        '<div class="brand-title">🧠 LEARNING <span class="brand-accent">AI GAME</span></div>'
         '<div style="color:#8fa9bf !important;font-size:.78rem;margin-top:.3rem;">Build • Learn • Unlock • Master</div>'
         '</div>',
         unsafe_allow_html=True,

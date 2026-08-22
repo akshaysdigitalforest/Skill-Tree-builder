@@ -12,7 +12,7 @@ except Exception:
 def render_skill_tree():
     hero(
         "🌳 SKILL TREE",
-        "Explore your learning civilization. Click a node to inspect its progress and topics.",
+        "Explore your learning AI GAME. Click a node to inspect its progress and topics.",
     )
 
     skills = get_skills()
