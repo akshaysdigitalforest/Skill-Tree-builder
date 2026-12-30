@@ -92,7 +92,7 @@ button[aria-pressed=true]{background:var(--ice);color:var(--ink)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.tools small{display:block;font-weight:500;line-height:1.2}
 .maze{position:relative;display:grid;grid-template-columns:repeat(5,1fr);max-width:440px;margin:auto;background:var(--ink)}
 .cell{position:relative;text-align:center;aspect-ratio:1;padding:0;background:#3a4677;box-shadow:inset 0 0 0 2px var(--night);font-size:13px;font-weight:800}.cell:disabled{color:inherit}
-.shields{background:var(--ink)}.cL{background:#c93a26}.cX{background:#2f9d77}.cS{background:#5d6ba3}.cC{background:#a67c12}
+.wall{background:var(--ink)}.cL{background:#c93a26}.cX{background:#2f9d77}.cS{background:#5d6ba3}.cC{background:#a67c12}
 .heat{position:absolute;inset:2px;background:var(--gold);opacity:0;transition:opacity .35s}.cell span{position:absolute;left:0;right:0;top:4px;line-height:1.1;text-shadow:0 1px 2px var(--ink)}
 .cell b{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);padding:1px 7px;color:var(--ink);background:var(--gold);font-size:15px}.cell b.warn{background:#fff;color:#a01a0c}
 .runner{position:absolute;left:0;top:0;width:20%;aspect-ratio:1;display:grid;place-items:center;transition:transform .2s linear;pointer-events:none}.runner svg{width:88%;height:88%}

@@ -1,0 +1,1 @@
+{ "name": "rank-e-films", "private": true, "description": "Source of the short films in game/media", "dependencies": { "gsap": "3.13.0", "hyperframes": "0.10.82" } }

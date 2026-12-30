@@ -1,8 +1,28 @@
 # Rank E: learn AI by playing
 
-A phone-first game for students in classes 9 to 12. You start at rank E, walk into six gates and tame the wild machine inside each one. Swords do nothing. You win by training or steering a small AI.
+A phone-first game for students in classes 9 to 12. You start at rank E, learn Python in the academy, then walk into thirteen gates and tame the wild machine inside each one. Swords do nothing. You win with code, and by training or steering a small AI.
 
 **Play it:** open `game/index.html` in a browser. There is nothing to install.
+
+## Python Academy
+
+Eleven modules sit on the path between the Python gates. Each one goes: short film, lessons, exam, badge.
+
+1. Welcome to Python
+2. Variables and data types
+3. Numbers and maths
+4. Strings (`upper`, `lower`, `replace`, `strip`, `split`, slices, f-strings and more)
+5. Making decisions
+6. Loops
+7. Lists and tuples
+8. Dictionaries and sets
+9. Functions
+10. Classes and objects
+11. Errors and debugging
+
+A lesson explains one idea, runs it in an editor with a step-by-step view of the memory, then gives one task. An exam has six questions and needs five right. It can be retaken, and the questions change. The code lab is a free editor with the same memory view.
+
+## The gates
 
 | Part | Gate | Topic | What you do |
 | --- | --- | --- | --- |
@@ -32,6 +52,11 @@ game/
   js/levels.js       coding floors and how they are checked
   js/ai.js           AI models and puzzles for Part 2
   js/many.js         data and rules for Part 3
+  js/academy.js      every academy lesson, task and exam question
+  js/academy-ui.js   academy screens, toys, memory view, code lab
+  js/art-academy.js  Pyro the guide and the badges
+  js/film.js         plays the short films
+  media/             the films (their source is in video/)
   js/content.js      all wording: parts, gates, lessons, questions
   js/art.js          characters and scenes, drawn as SVG
   js/floors.js       screens for Part 2
