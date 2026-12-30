@@ -22,7 +22,7 @@ export function makeStage(canvas, W, H) {
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.12;
   const S = new T.Scene(), cam = new T.PerspectiveCamera(38, W / H, 0.1, 140); S.fog = new T.Fog('#1a2350', 14, 60); S.background = new T.Color('#121a3c');
   const rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: 4 }), comp = new EffectComposer(R, rt); comp.addPass(new RenderPass(S, cam));
-  const bloom = new UnrealBloomPass(new T.Vector2(W / 2, H / 2), 0.55, 0.65, 0.92); comp.addPass(bloom); comp.addPass(new OutputPass());
+  const bloom = new UnrealBloomPass(new T.Vector2(W / 2, H / 2), 0.5, 0.6, 1.12); comp.addPass(bloom); comp.addPass(new OutputPass());
 
   const hemi = new T.HemisphereLight('#a9c4ff', '#33284f', 1.1), key = new T.DirectionalLight('#fff0d8', 2.6), rim = new T.DirectionalLight('#7fb8ff', 1.8), point = new T.PointLight('#8fdcff', 30, 22, 1.7);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03; Object.assign(key.shadow.camera, { left: -9, right: 9, top: 10, bottom: -5, near: 0.5, far: 40 });
@@ -75,7 +75,7 @@ export function makeStage(canvas, W, H) {
   const api = {
     S, cam, R, dust, gate, hall, outside, beam, key, rim, hemi, point, bloom, swirl, W, H, tall: H > W,
     // Hide everything a shot might have used; the shot turns on what it needs.
-    reset() { S.children.forEach(o => { if (!o.isLight) o.visible = false; }); key.position.set(4, 9, 6); key.target.position.set(0, 0.5, 0); rim.position.set(-6, 5, -7); key.intensity = 2.6; rim.intensity = 1.8; hemi.intensity = 1.35; point.intensity = 0; S.fog.color.set('#1a2350'); S.background.set('#121a3c'); S.fog.near = 14; S.fog.far = 60; bloom.strength = 0.5; beamM.uniforms.o.value = 0.2; dust.visible = true; gate.position.set(0, 0, -4.4); gate.scale.setScalar(1); swirl.uniforms.k.value = 1; cam.fov = 38; },
+    reset() { S.children.forEach(o => { if (!o.isLight) o.visible = false; }); key.position.set(4, 9, 6); key.target.position.set(0, 0.5, 0); rim.position.set(-6, 5, -7); key.intensity = 2.0; rim.intensity = 1.5; hemi.intensity = 1.5; point.intensity = 0; S.fog.color.set('#1a2350'); S.background.set('#121a3c'); S.fog.near = 14; S.fog.far = 60; bloom.strength = 0.5; beamM.uniforms.o.value = 0.2; dust.visible = true; gate.position.set(0, 0, -4.4); gate.scale.setScalar(1); swirl.uniforms.k.value = 1; cam.fov = 38; },
     air(t, wind = 0.25) { seeds.forEach(([a, b, c, d], i) => dp.set([((a + t * wind * 0.05 * (0.5 + d)) % 1 - 0.5) * 13 + Math.sin(t * 0.8 + d * 9) * 0.15, ((b + t * 0.02 * (0.4 + d)) % 1) * 6, (c - 0.5) * 12], i * 3)); dust.geometry.attributes.position.needsUpdate = true;
       swirl.uniforms.t.value = t; shards.forEach(m => { const u = m.userData; m.position.set(u.x + Math.sin(t * 0.5 + u.s) * 0.08, u.y + Math.sin(t * 0.8 + u.s) * 0.16, Math.sin(u.s) * 0.7); m.rotation.set(t * 0.4 + u.s, t * 0.3 + u.s, 0); }); },
     // A burst of sparks at a point, k seconds after it started.
@@ -106,6 +106,23 @@ export function block(text, { color = '#ffb9ae', ink = '#0b0e1c', w = 0.8, h = 0
   const front = new T.Mesh(new T.PlaneGeometry(w * 0.9, h * 0.9), new T.MeshStandardMaterial({ map: tex, roughness: 0.6 })); front.position.z = d / 2 + 0.004; front.receiveShadow = true;
   g.add(mesh(new RoundedBoxGeometry(w, h, d, 1, 0.06), mat(color)), front); return g;
 }
+// The classroom: warm, bright and a little untidy.
+export function makeRoom() {
+  const g = new T.Group(), wood = mat('#c98a4b'), wood2 = mat('#a86d35'), wall = mat('#ffedcf'), r = rnd(11), B = (w, h, d, m, x, y, z) => mesh(new T.BoxGeometry(w, h, d), m, x, y, z);
+  g.add(B(26, 12, 0.3, wall, 0, 5, -3.4), B(26, 1.5, 0.12, mat('#f3b978'), 0, 0.7, -3.2), B(26, 0.12, 0.2, wood2, 0, 1.5, -3.16));
+  for (let i = -7; i < 8; i++) g.add(B(1.74, 0.2, 14, mat(i % 2 ? '#b87c47' : '#c48751'), i * 1.75, -0.1, 2));
+  // Window with a sunny sky
+  const sky = new T.MeshBasicMaterial({ color: '#8fd6ff' }), win = new T.Group(); win.add(mesh(new T.PlaneGeometry(2.6, 2.8), sky, 0, 0, 0), ...[[0, 1.45, 2.9, 0.16], [0, -1.45, 3.1, 0.2], [-1.36, 0, 0.16, 2.9], [1.36, 0, 0.16, 2.9], [0, 0, 0.09, 2.8], [0, 0.1, 2.6, 0.09]].map(([x, y, w, h]) => B(w, h, 0.18, mat('#fff6e4'), x, y, 0.05)));
+  [[-0.5, 0.5, 0.34], [-0.15, 0.62, 0.42], [0.3, 0.5, 0.3]].forEach(([x, y, q]) => { const c = mesh(new T.CircleGeometry(q, 20), new T.MeshBasicMaterial({ color: '#ffffff' }), x, y, 0.02); c.castShadow = false; win.add(c); }); [[-0.9, 1.2, '#7fd07a'], [0.5, 1.5, '#5fbf6c']].forEach(([x, q, c]) => { const m = mesh(new T.CircleGeometry(q, 24, 0, Math.PI), new T.MeshBasicMaterial({ color: c }), x * 0.8, -1.4, 0.015); m.scale.set(0.75, 0.7, 1); m.castShadow = false; win.add(m); }); win.position.set(-5.3, 3.5, -3.2); g.add(win);
+  // Shelf with books
+  const sh = new T.Group(); for (let i = 0; i < 3; i++) { sh.add(B(2.5, 0.12, 0.6, wood, 0, i * 1.15, 0)); let x = -1.1; while (x < 1.0 && i < 3) { const w = 0.13 + r() * 0.13, h = 0.55 + r() * 0.3; if (r() > 0.14) { const b = B(w, h, 0.42, mat(['#ff7a62', '#3f7fe0', '#ffc93e', '#52c08a', '#b57ad8', '#f3efe2'][Math.floor(r() * 6)]), x + w / 2, 0.06 + h / 2 + i * 1.15, 0.02); b.rotation.z = r() > 0.85 ? -0.12 : 0; sh.add(b); } x += w + 0.02; } } [-1.25, 1.25].forEach(x => sh.add(B(0.12, 3.5, 0.62, wood2, x, 1.6, 0))); sh.position.set(5.2, 1.7, -2.85); g.add(sh);
+  const pot = new T.Group(); pot.add(mesh(new T.CylinderGeometry(0.34, 0.25, 0.5, 18), mat('#e8764a'), 0, 0.25, 0)); for (let i = 0; i < 9; i++) { const l = mesh(new T.SphereGeometry(0.3, 12, 8).scale(0.42, 1.5, 0.16).translate(0, 0.45, 0), mat(i % 2 ? '#3fa862' : '#57c274'), 0, 0.45, 0); l.rotation.set(0.35 + r() * 0.5, i * 0.7, 0, 'YXZ'); pot.add(l); } pot.position.set(-4.5, 0, -1.6); pot.scale.setScalar(1.5); g.add(pot);
+  // The desk
+  g.add(B(5.1, 0.16, 1.5, wood, 0, 0.98, 1.1), B(4.7, 0.5, 0.1, wood2, 0, 0.66, 0.55), ...[-2.3, 2.3].flatMap(x => [0.55, 1.65].map(z => B(0.18, 0.9, 0.18, wood2, x, 0.45, z))));
+  g.add(B(1.7, 0.55, 1.5, mat('#e79a4e'), 3.35, 0.27, 0.45), B(1.72, 0.12, 1.52, mat('#fff1cf'), 3.35, 0.3, 0.45));
+  return g;
+}
+
 export function badge3d(img, color) {
   const s = new T.Shape(); [[0, 64], [54, 42], [54, -14], [0, -64], [-54, -14], [-54, 42]].forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x / 64, y / 64)); s.closePath();
   const tex = new T.CanvasTexture(img); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; const g = new T.Group(), body = mesh(new T.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 1 }), mat('#ffc93e', { metalness: 0.75, roughness: 0.28, emissive: '#6b4300', emissiveIntensity: 0.55 }), 0, 0, -0.07);

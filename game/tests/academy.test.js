@@ -28,6 +28,14 @@ for (const m of A.MODULES) test(`module: ${m.name}`, () => {
   }
   for (let s = 1; s < 50; s++) { const e = A.exam(m, AI.rng(s)); assert.equal(e.length, A.EXAM.size); assert.equal(new Set(e).size, A.EXAM.size); }
 });
+test('every lesson that teaches has its film and three key points', () => {
+  const { existsSync } = require('node:fs'), { join } = require('node:path');
+  A.MODULES.forEach((M, m) => M.lessons.forEach((L, l) => {
+    if (!L.teach) return;
+    assert.equal(L.teach.length, 3, L.name);
+    for (const e of ['mp4', 'jpg']) assert.ok(existsSync(join(__dirname, `../media/teach-${m + 1}-${l + 1}.${e}`)), `${L.name}: no ${e}`);
+  }));
+});
 test('real Python agrees with every example and answer', { skip: spawnSync('python3', ['-V']).status !== 0 }, () => {
   const all = [...demos, ...tasks.filter(t => t.q !== 'pick').map(t => t.q === 'out' ? t.code : t.q === 'fill' ? A.put(t, t.sol) : t.answer)].filter(c => !c.includes('never changes'));
   const p = spawnSync('python3', ['-I', '-c', `

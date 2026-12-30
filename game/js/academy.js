@@ -1,7 +1,9 @@
 /* The Python Academy: 11 modules. Each has short lessons (learn, then practise) and an exam that earns a badge.
    Edit wording and questions here. The tests run every piece of code in this file, also in real Python.
 
-   A lesson is  { name, say, code, tries: [[button, code]...], task }
+   A lesson is  { name, say, teach, code, tries: [[button, code]...], task }
+   teach is optional: [[heading, one or two short sentences, example, 'wrong' if the example is a mistake]...]. With it, the lesson starts with its film,
+   media/teach-<module>-<lesson>.mp4 (counting from 1), and these key points. The films are made in video/.
    A task is one of
      out(lesson, code, wrong answers)                what does this print? The right answer is worked out by running it
      pick(lesson, question, options, right, why)     choose one
@@ -41,23 +43,33 @@
       pitch: 'Give things a name, and know what kind of thing they are.',
       lessons: [
         { name: 'Variables', say: 'A variable is a name for a value. The = sign means "store this under that name". When you store something new, the old value is gone.',
+          teach: [['A box with a name', 'A variable keeps a value for you, under a name you choose.', 'score = 10'], ['= means "store"', 'It does not mean "is equal to". Python takes the value on the right and puts it into the name on the left.', 'score = 25'], ['Why use one?', 'So the program can remember a value, change it, and use it again as often as it likes.', 'print(score)']],
           code: 'hero = "Nyx"\nhp = 100\nhp = 80\nprint(hero, hp)', tries: [['Store it again', 'hp = 100\nhp = hp + 50\nprint(hp)']],
           task: out(0, 'coins = 5\ncoins = 9\nprint(coins)', ['5', '14', '5\n9']) },
         { name: 'Whole and decimal numbers', say: 'A whole number is an int, short for integer. A number with a decimal point is a float. Neither one has quotes.',
+          teach: [['int counts things', 'Whole numbers, like 3 apples or 40 students.', 'apples = 3'], ['float measures things', 'Numbers with a decimal point, like a price or a height.', 'price = 2.5'], ['Not sure? Ask type()', 'It tells you what kind of value you have.', 'print(type(price))']],
           code: 'level = 3\nspeed = 2.5\nprint(type(level))\nprint(type(speed))', tries: [['Mix them', 'level = 3\nspeed = 2.5\nprint(level + speed)\nprint(type(level + speed))']],
           task: pick(1, 'Which of these is a float?', ['7', '"7.0"', '7.0'], 2, '7.0 has a decimal point and no quotes. "7.0" is text.') },
-        { name: 'Text and True or False', say: 'Text is called a string, or str. It lives in quotes. A bool has only two values, True and False, and both start with a capital letter.',
-          code: 'name = "Orin"\nalive = True\nprint(type(name))\nprint(type(alive))', tries: [['Look closely', 'a = "True"\nb = True\nprint(type(a))\nprint(type(b))']],
-          task: fill(2, 'Store the text Byte, and the fact that the gate is open.', 'name = ___\nis_open = ___\nprint(name, is_open)', ['"Byte"', 'Byte', 'True', 'true'], ['"Byte"', 'True']) },
+        { name: 'Text goes in quotes', say: 'Text is called a string, or str. It always lives in quotes. Without quotes, Python thinks the word is the name of a variable.',
+          teach: [['Quotes make it text', 'Anything inside quotes is a string, or str. Even a number.', 'name = "Nyx"'], ['No quotes means a name', 'Python goes looking for a variable called Nyx. If you never made one, you get a NameError.', 'name = Nyx', 'wrong'], ['"15" is not 15', 'You can do sums with 15. "15" is only two characters that look like a number.', 'age = "15"']],
+          code: 'name = "Orin"\nprint(name)\nprint(type(name))\nprint(type("15"))\nprint(type(15))', tries: [['Forget the quotes', 'name = Orin\nprint(name)'], ['Join two texts', 'first = "Shadow"\nsecond = "Hunter"\nprint(first + " " + second)']],
+          task: fill(2, 'Store the word Byte in robot, then print it.', 'robot = ___\nprint(___)', ['"Byte"', 'Byte', 'robot', 'byte'], ['"Byte"', 'robot']) },
+        { name: 'True and False', say: 'A bool has only two values, True and False. Both start with a capital letter and have no quotes. Python cares about capitals, so true is just a name it does not know.',
+          teach: [['Only two values', 'A bool answers a yes or no question. Is the gate open? Is the hero alive?', 'gate_open = True'], ['Why not true?', 'To Python, T and t are different letters. True is a word it knows. true is only a name, and nobody made a variable called true.', 'gate_open = true', 'wrong'], ['No quotes', '"True" in quotes is text. Python will not treat it as a yes or no.', 'print(type("True"))']],
+          code: 'light_on = True\nprint(light_on)\nprint(type(light_on))\nprint(5 > 3)', tries: [['Use a small t', 'light_on = true\nprint(light_on)'], ['Put it in quotes', 'a = "True"\nb = True\nprint(type(a))\nprint(type(b))'], ['Capitals in names', 'score = 10\nScore = 99\nprint(score)\nprint(Score)']],
+          task: fill(3, 'The gate is open. Store that as a bool.', 'is_open = ___\nprint(type(is_open))\nprint(is_open)', ['True', 'true', '"True"', 'TRUE'], ['True']) },
         { name: 'Changing the type', say: 'Data often arrives as text. int() turns it into a whole number, float() into a decimal and str() into text. With text, + joins. With numbers, + adds.',
+          teach: [['Plus has two jobs', 'With text, + joins. With numbers, + adds.', '"15" + "1"  # "151"'], ['int() makes a whole number', 'Put the text inside the brackets and a number comes out.', 'int("15") + 1  # 16'], ['float() and str()', 'float() makes a decimal number. str() turns a number back into text.', 'str(7)  # "7"']],
           code: 'age = "15"\nprint(age + "1")\nprint(int(age) + 1)', tries: [['Number into text', 'level = 7\nprint("Level " + str(level))'], ['Cut the decimals', 'print(int(9.99))']],
-          task: fill(3, 'The score is text. Add 10 to it and print 50.', 'score = "40"\nprint(___(score) + ___)', ['int', 'str', '10', '"10"'], ['int', '10']) }],
+          task: fill(4, 'The score is text. Add 10 to it and print 50.', 'score = "40"\nprint(___(score) + ___)', ['int', 'str', '10', '"10"'], ['int', '10']) }],
       exam: [
         out(0, 'x = 4\ny = x\nx = 10\nprint(y)', ['10', '14', 'x']),
-        out(3, 'print("2" + "3")', ['5', '2 + 3', '"23"']),
+        pick(0, 'Why do programs use variables?', ['To keep a value and use it again later', 'To make the program run faster', 'Because print() only works with variables'], 0, 'A variable remembers a value for you, under a name you choose.'),
+        out(4, 'print("2" + "3")', ['5', '2 + 3', '"23"']),
         pick(2, 'What type is "False"?', ['bool', 'str', 'int'], 1, 'It is in quotes, so it is text.'),
+        pick(3, 'You write alive = true and get a NameError. Why?', ['A bool must be in quotes', 'Python looks for a variable named true and finds none', 'alive is not allowed as a name'], 1, 'Python knows True with a capital T. With a small t it is only a name, and nobody made it.'),
         fill(1, 'Print the type of a decimal number.', 'print(___(___))', ['type', 'print', '3', '3.0'], ['type', '3.0']),
-        write(3, 'price is text. Turn it into a whole number, double it, and print the result.', 'price = "25"\n', 'price = "25"\nprint(int(price) * 2)', ['int\\s*\\(', 'Use int() to turn the text into a number.'])] },
+        write(4, 'price is text. Turn it into a whole number, double it, and print the result.', 'price = "25"\n', 'price = "25"\nprint(int(price) * 2)', ['int\\s*\\(', 'Use int() to turn the text into a number.'])] },
 
     { name: 'Numbers and maths', badge: 'Number Smith', icon: 'gauge', color: '#8ff0d8', dark: '#2b8f7d',
       pitch: 'Make Python do the sums, exactly.',
@@ -158,9 +170,11 @@
       pitch: 'Keep many things together, in order.',
       lessons: [
         { name: 'Making a list', say: 'A list holds many values in order, inside square brackets. Positions start at 0, just as with strings. You can change an item by its position.',
+          teach: [['A row of boxes', 'One name, many values, kept in order. Square brackets make a list.', 'items = ["apple", "controller", "pencils"]'], ['Counting starts at 0', 'The first box is number 0, the second is number 1.', 'items[0]'], ['Look inside one box', 'Write the name, then the box number in square brackets.', 'print(items[0])']],
           code: 'bag = ["sword", "map", "potion"]\nprint(bag[0])\nprint(len(bag))\nbag[1] = "compass"\nprint(bag)', tries: [['The last one', 'bag = ["sword", "map", "potion"]\nprint(bag[-1])'], ['Too far', 'bag = ["sword", "map"]\nprint(bag[2])']],
           task: out(0, 'a = [10, 20, 30]\nprint(a[1])', ['10', '30', '[20]']) },
         { name: 'Adding and removing', say: 'append() adds to the end. insert(0, x) adds at a position. remove(x) deletes the first match. pop() takes the last item out and hands it to you.',
+          teach: [['append() adds to the end', 'The list grows by one box, and nothing else moves.', 'items.append("juice")'], ['insert() and remove()', 'insert(0, x) squeezes x in at box 0. remove(x) deletes the first x it finds.', 'items.remove("apple")'], ['pop() takes the last one out', 'It removes the item and hands it to you, so you can still use it.', 'last = items.pop()']],
           code: 'team = ["Nyx"]\nteam.append("Orin")\nteam.insert(0, "Dex")\nteam.remove("Nyx")\nprint(team)\nlast = team.pop()\nprint(last, team)', tries: [['Take the first', 'queue = ["a", "b", "c"]\nprint(queue.pop(0))\nprint(queue)']],
           task: fill(1, "End with ['fox', 'owl'].", 'pets = ["fox", "cat"]\npets.___("cat")\npets.___("owl")\nprint(pets)', ['remove', 'append', 'pop', 'add'], ['remove', 'append']) },
         { name: 'Useful tools', say: 'sum, max, min and len work on lists of numbers. sort() puts a list in order. in asks if something is there.',

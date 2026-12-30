@@ -492,6 +492,8 @@
     }
     function lookup(n, env) {
       for (const s of [env, globals, builtins]) if (own(s, n)) return s[n];
+      const cap = { true: 'True', false: 'False', none: 'None' }[n.toLowerCase()];
+      if (cap) return fail('NameError', `Python does not know the name ${n}. It knows ${cap}, with a capital ${cap[0]}. Capital letters matter.`);
       return fail('NameError', `Python does not know the name ${n}. Is it spelled right, or is it text that needs quotes?`);
     }
     function assign(to, v, env) {

@@ -4,8 +4,8 @@
 const N = 'system', P = 'pyro', B = 'byte';
 const CAST = {
   system: { name: 'The System', color: '#8fdcff' },
-  pyro: { name: 'Pyro', color: '#ffd24a' },
-  byte: { name: 'Byte', color: '#a9ccff' },
+  pyro: { name: 'Pyro', color: '#7fe08a' },
+  byte: { name: 'Byte', color: '#6fe3df' },
 };
 const welcome = { name: 'welcome', shots: [
   { id: 'arrive', pre: 1.6, post: 0.5, lines: [[N, 'Welcome, hunter. || The first gate has opened.']], sfx: (L, d) => [[0.1, 'wind'], [0.5, 'step'], [1.05, 'step'], [1.6, 'step'], [2.15, 'step'], [2.7, 'step'], [d - 1.1, 'rise']] },

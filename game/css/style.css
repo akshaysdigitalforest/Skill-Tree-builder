@@ -157,8 +157,8 @@ details .tools button{background:var(--night)}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 
 /* Python Academy */
-.guide{background:var(--ice)}.guide p{font-weight:500}.pyro-tongue{animation:lick 3.4s infinite}.pyro-head{animation:nod 4s ease-in-out infinite alternate;transform-origin:60px 70px}.pyro-eye{animation:look 5s infinite}
-@keyframes lick{0%,70%,100%{opacity:0}75%,95%{opacity:1}}@keyframes nod{to{transform:rotate(3deg) translateY(-2px)}}@keyframes look{0%,60%,100%{transform:none}66%,84%{transform:translateX(3px)}}
+.guide{background:var(--ice)}.guide p{font-weight:500}.pyro{display:block;animation:nod 3.2s ease-in-out infinite alternate;transform-origin:45% 90%}
+@keyframes nod{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg) scaleY(1.02)}}
 .academy .top .badge{flex:none}.academy #board{padding-top:14px}.academy #board h2{margin:0 0 8px}
 .pegs{display:flex;gap:6px;margin:0 0 12px}.pegs i{flex:1;height:8px;background:var(--lift)}.pegs .done{background:var(--ok)}.pegs .now{background:var(--gold)}.pegs .yes{background:var(--ok)}.pegs .no{background:var(--hot)}
 .toy{background:var(--lift);padding:16px;margin-bottom:18px}.toy .dial{max-width:340px}.toy .dial button{min-height:44px}
@@ -195,3 +195,18 @@ details .tools button{background:var(--night)}
 .academy .keys{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.academy .keys button{flex:none}.toy .plain{background:var(--night)}.toy .plain:not(:disabled){background:var(--ice);color:var(--ink)}.forge-code code{white-space:pre-wrap}
 #nav button{letter-spacing:-.01em}@media(max-width:480px){#nav .dot{margin-left:1px;width:8px;height:8px}}
 .mods-in{padding:0 16px}.join .plain{background:var(--night)}
+
+/* Coloured code. The words you type sit on top of a coloured copy of themselves. */
+.h-s{color:#ffb3a8}.h-b{color:#dcb6f2}.h-k{color:#ff9f6e}.h-n{color:#8fc4ff}.h-f{color:#7fe3d6}.h-c{color:#9aa8d0}.code .on span{color:inherit}
+.src-box{position:relative;background:var(--ink);border:2px solid #46558c}.src-box:focus-within{border-color:var(--gold)}.src-box .src-in{display:block;width:100%;margin:0;padding:12px 14px;border:0;background:none;white-space:pre;tab-size:4;letter-spacing:0}.src-box pre{position:absolute;resize:none!important;inset:0;overflow:hidden!important;color:var(--text);pointer-events:none}.src-box textarea{position:relative;color:transparent;caret-color:var(--gold);resize:none!important;outline:none;overflow-y:hidden}.src-box textarea::selection{background:#4a63b866}
+.b-bar{display:flex;align-items:center;gap:10px;background:var(--lift);padding:8px 8px 8px 14px}.b-bar b{margin-right:auto}.b-bar .run{width:auto;min-width:112px;margin:0;min-height:46px;padding:0 22px}.b-bar .reset{background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px;padding:8px}.b-in .src-box{border-top:0}.b-ed label{position:absolute}.b-ed .keys{margin-top:8px}
+.tries [aria-pressed=true]{background:var(--ice);color:var(--ink)}
+.b-side{margin-top:18px}.b-wait{margin:0;padding:18px;border:2px dashed #46558c;color:var(--soft)}.b-side .b-out{margin:0}.b-side .b-out h2:first-child{margin-top:0}
+@media(hover:hover) and (pointer:fine){.academy .keys{display:none}}
+/* Learn, try, your turn */
+.steps{display:flex;gap:6px;margin:0 0 14px}.steps button{flex:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 8px;white-space:nowrap;background:none;color:var(--soft);border-bottom:3px solid var(--lift);font-weight:700}.steps button:disabled{opacity:1}.steps i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--lift);font-style:normal;font-size:14px}.steps [aria-current]{color:var(--text);border-color:var(--gold)}.steps [aria-current] i{background:var(--gold);color:var(--ink)}
+.screen{background:var(--ink);margin-bottom:20px}.screen[hidden]{display:none}.screen video{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:pointer}.v-bar{display:flex;align-items:center;gap:10px;padding:8px}.v-bar button{background:var(--lift);min-height:44px;padding:6px 14px;font-weight:700;white-space:nowrap}.v-play{min-width:78px}.v-bar input{flex:1;min-width:40px;height:44px;margin:0;accent-color:var(--gold)}
+.points ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}.points li{background:var(--lift);padding:14px 16px;border-left:5px solid var(--c)}.points h3{margin:0 0 4px;font-size:18px}.points p{margin:0 0 10px;color:#d5def5}.points code{display:block;width:max-content;max-width:100%;overflow-x:auto;background:var(--ink);padding:7px 12px;font:600 15px/1.5 ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;white-space:pre}
+#act.ready{animation:nudge 1s 3}@keyframes nudge{50%{transform:translateY(-5px)}}
+@media(min-width:1000px){.play.academy{max-width:1112px}.academy .dock{padding-inline:max(16px,calc(50vw - 540px))}.academy .bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.academy .b-side{margin-top:0}.learn{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:22px;align-items:start}.learn .screen{margin:0}.learn:has(.screen[hidden]){grid-template-columns:1fr}.points li{padding:11px 14px}.points h3{font-size:17px}.points p{font-size:15px;margin-bottom:8px}}
+.points code.bad{box-shadow:inset 0 0 0 2px var(--hot)}.points code.bad::after{content:'\2717';color:var(--hot);margin-left:14px}

@@ -1,17 +1,8 @@
 /* Drawings for the Python Academy: Pyro the guide and the module badges. */
 (function (root) {
   const INK = '#0b0e1c';
-  // Pyro: a small golden python who grew up in a library.
-  const pyro = (px = 120, mood = '') => `<svg viewBox="-4 -6 128 124" width="${px}" height="${px}" class="pyro ${mood}" aria-hidden="true">
-<path d="M8 96Q8 80 34 78H92Q114 80 114 96Q114 112 60 112Q8 112 8 96Z" fill="#d99a16"/><path d="M60 78H92Q114 80 114 96Q114 112 60 112Z" fill="#a86f0b"/>
-<path d="M20 78Q20 64 42 62H84Q102 64 102 78Q102 91 60 91Q20 91 20 78Z" fill="#ffcf4a"/><path d="M62 62H84Q102 64 102 78Q102 91 60 91Q78 78 62 62Z" fill="#d99a16"/>
-<path d="M28 80l8 6h-14ZM46 84l8 6h-15ZM66 84l8 6h-15ZM20 98l9 7h-16ZM42 101l9 8h-17ZM66 101l9 8h-17Z" fill="#fff3c4" opacity=".75"/>
-<path d="M106 92Q124 86 118 70Q132 92 108 104Z" fill="#a86f0b"/>
-<g class="pyro-head"><path d="M46 70Q38 52 48 40H74Q84 54 74 70Q60 78 46 70Z" fill="#ffcf4a"/><path d="M62 40H74Q84 54 74 70Q68 74 62 74Q72 56 62 40Z" fill="#d99a16"/>
-<path d="M26 26L38 6H82L96 26L88 46L60 54L32 46Z" fill="#ffdf7c"/><path d="M60 6H82L96 26L88 46L60 54Z" fill="#f0b428"/><path d="M38 6L46 -5L54 6L60 -6L67 6L76 -5L82 6Z" fill="#ff5c46"/>
-<circle cx="45" cy="26" r="12" fill="#fff"/><circle cx="77" cy="26" r="12" fill="#fff"/><g class="pyro-eye"><circle cx="47" cy="27" r="6" fill="${INK}"/><circle cx="75" cy="27" r="6" fill="${INK}"/></g>
-<circle cx="77" cy="26" r="14" fill="none" stroke="#8a4a10" stroke-width="3.5"/><path d="M90 31Q98 44 92 60" fill="none" stroke="#8a4a10" stroke-width="2.5"/>
-<path d="M50 43Q60 50 71 43" fill="none" stroke="#8a4a10" stroke-width="3.5" stroke-linecap="round"/><path class="pyro-tongue" d="M60 47V58L55 64M60 58L65 64" fill="none" stroke="#ff5c46" stroke-width="3" stroke-linecap="round"/></g></svg>`;
+  // Pyro: a green python who grew up in a library. The pictures come from the same 3D model as the films (video/portrait.js).
+  const pyro = (px = 120, mood = '') => `<img src="media/pyro${mood ? '-' + mood : ''}.webp" width="${px}" height="${px}" class="pyro" alt="">`;
 
   const line = (d, w = 7) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="square"/>`;
   const ICONS = {
