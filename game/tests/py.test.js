@@ -38,6 +38,7 @@ for p in json.load(sys.stdin):
 print(json.dumps(r))`], { input: JSON.stringify(PROGRAMS), encoding: 'utf8' });
 
 test('matches real Python', { skip: py.status !== 0 && 'python3 is not installed' }, () => {
+  assert.ok(PROGRAMS.length > 80, String(PROGRAMS.length));
   JSON.parse(py.stdout).forEach(([out, err], i) => {
     const r = Py.run(PROGRAMS[i]);
     assert.equal(r.out.map(l => l + '\n').join(''), out, PROGRAMS[i]);
@@ -47,6 +48,6 @@ test('matches real Python', { skip: py.status !== 0 && 'python3 is not installed
 test('endless loops stop, and unknown code never crashes the game', () => {
   assert.equal(Py.run('while True:\n    x = 1').error.type, 'StepLimit');
   assert.equal(Py.run('def f():\n    return f()\nf()').error.type, 'RecursionError');
-  for (const bad of ['import os', 'class A:', '@', 'x = {}', 'lambda x: x', 'print(', 'a.b', 'for', 'def', 'f"{"', 'f"{}"', '[', ')', 'x = input()', '"a" * 99999', '9 ** 99999', 'x = y = 3'])
+  for (const bad of ['import os', 'class A:', 'try:', 'except:', 'a.b.c = 1', '{1: 2, 3}', '{', 'x[', 'x[1:2:3', 'super().x()', 'class A:\n    def f(self):\n        return super().f()\nA().f()', 'a = []\na.append(a)\nprint(a)', '@', 'lambda x: x', 'print(', 'a.b', 'for', 'def', 'f"{"', 'f"{}"', '[', ')', 'x = input()', '"a" * 99999', '9 ** 99999', 'x = y = 3'])
     assert.ok(Py.run(bad).error || bad === 'f"{"' || bad === 'f"{}"', bad);
 });
