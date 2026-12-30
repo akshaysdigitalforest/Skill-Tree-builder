@@ -36,6 +36,7 @@ game/
   js/art.js          characters and scenes, drawn as SVG
   js/floors.js       screens for Part 2
   js/floors-code.js  screens for Parts 1 and 3
+  js/opening.js      the animated story opening
   js/app.js          progress, XP, screens
   tests/             node --test game/tests/*.test.js
 ```

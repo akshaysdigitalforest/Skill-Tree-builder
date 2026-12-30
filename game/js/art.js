@@ -90,5 +90,5 @@ ${bits}<g transform="translate(196 262) scale(1.02)">${hero(scarf)}</g></svg>`;
   const token = scarf => `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M14 12L52 30L14 48L22 30Z" fill="#8fc4ec" stroke="#0b0e1c" stroke-width="3" stroke-linejoin="round"/><circle cx="28" cy="30" r="11" fill="#101528"/><path d="M20 22L2 14L10 30L2 44L20 38Q14 30 20 22Z" fill="${scarf}" stroke="#0b0e1c" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
   const star = on => `<svg viewBox="0 0 24 24" class="star ${on ? 'on' : ''}" aria-hidden="true"><path d="M12 1.5L15 8.6L22.8 9.3L16.9 14.4L18.7 22L12 18L5.3 22L7.1 14.4L1.2 9.3L9 8.6Z"/></svg>`;
   const heart = on => `<svg viewBox="0 0 24 24" class="hp ${on ? 'on' : ''}" aria-hidden="true"><path d="M12 21L2.5 11.5V6L7 2.5L12 6L17 2.5L21.5 6V11.5Z"/></svg>`;
-  root.Art = { token, critter, machine, scene, picture, star, heart };
+  root.Art = { hero, token, critter, machine, scene, picture, star, heart };
 })(window);

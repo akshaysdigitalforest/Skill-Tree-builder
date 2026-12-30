@@ -20,7 +20,7 @@
     // Version 1 had only the six AI gates. They now sit after the four Python gates.
     const shift = o.v === 2 ? 0 : 4;
     GATES.forEach((_, g) => { for (let f = 0; f < 3; f++) { const n = num(o.stars?.[`${g - shift}-${f}`], 3); if (n) s.stars[`${g}-${f}`] = n; } });
-    s.sound = o.sound !== false; s.open = o.open === true; s.skip = o.skip === true;
+    s.sound = o.sound !== false; s.open = o.open === true; s.skip = o.skip === true; s.seen = o.seen === true;
     if (o.day?.d === today()) for (const k of ['clear', 'three', 'quiz', 'paid']) s.day[k] = num(o.day[k], 1);
     return s;
   }
@@ -233,12 +233,13 @@ ${D.quiz ? '' : '<button class="plain" id="train">Start training</button>'}<div 
     const p = points(), total = Object.values(S.stars).reduce((a, b) => a + b, 0);
     show(`<section class="sheet"><h1>Status</h1><dl class="facts"><div><dt>Rank</dt><dd>${rank() === 'Sovereign' ? 'S+' : rank()}</dd></div><div><dt>Level</dt><dd>${level(S.xp).l}</dd></div><div><dt>Stars</dt><dd>${total} of ${GATES.length * 9}</dd></div></dl>
 <h2>${p > 0 ? `${p} stat ${p === 1 ? 'point' : 'points'} to spend` : 'Stats'}</h2>${Object.entries(STATS).map(([k, [n, d]]) => `<div class="stat"><div><b>${n}</b><small>${d}</small></div><span class="pips" aria-label="${S.stats[k]} of ${MAX}">${Array.from({ length: MAX }, (_, i) => `<i class="${i < S.stats[k] ? 'on' : ''}"></i>`).join('')}</span><button data-k="${k}" ${p > 0 && S.stats[k] < MAX ? '' : 'disabled'} aria-label="Raise ${n}">+</button></div>`).join('')}
-<h2>Settings</h2><button class="plain" id="snd">Sound is ${S.sound ? 'on' : 'off'}</button>
+<h2>Settings</h2><button class="plain" id="intro">Watch the opening again</button><button class="plain" id="snd">Sound is ${S.sound ? 'on' : 'off'}</button>
 <details ${msg ? 'open' : ''}><summary>For teachers and parents</summary><p>Progress stays on this device. The game has no accounts, collects nothing and uses made-up names.</p>
 <label class="chk"><input type="checkbox" id="openall" ${S.open ? 'checked' : ''}> Open every floor, to look around</label>
 <label for="code">Save code. Copy it to another device, or paste one here.</label><textarea id="code" rows="3" spellcheck="false">${btoa(JSON.stringify(S))}</textarea>
 <div class="tools"><button id="copy">Copy code</button><button id="load">Load pasted code</button><button id="wipe">Start over</button></div><p id="msg" role="status">${msg}</p></details></section>`, 'page', 'status');
     $$('[data-k]').forEach(b => b.onclick = () => { S.stats[b.dataset.k]++; save(); beep(660); status(); });
+    $('#intro').onclick = opening;
     $('#snd').onclick = () => { S.sound = !S.sound; save(); beep(520); status(); };
     $('#openall').onchange = e => { S.open = e.target.checked; save(); };
     $('#copy').onclick = async () => {
@@ -252,9 +253,13 @@ ${D.quiz ? '' : '<button class="plain" id="train">Start training</button>'}<div 
       } catch { $('#msg').textContent = 'That code is not complete. Your progress has not changed.'; }
     };
     let sure = false;
-    $('#wipe').onclick = e => { if (!sure) { sure = true; e.target.textContent = 'Tap again to erase everything'; return; } S = fresh(); save(); start(); };
+    $('#wipe').onclick = e => { if (!sure) { sure = true; e.target.textContent = 'Tap again to erase everything'; return; } S = fresh(); save(); start(); opening(); };
   }
+
+  // Plays over the screen that comes next, once for each player.
+  const opening = () => Opening.play({ scarf: SCARVES[S.scarf], sound: S.sound, done: () => { S.seen = true; save(); window.scrollTo(0, 0); } });
 
   try { history.scrollRestoration = 'manual'; } catch { /* not allowed here */ }
   S.name ? home() : start();
+  if (!S.seen) opening();
 }
