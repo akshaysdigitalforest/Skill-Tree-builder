@@ -1,8 +1,11 @@
 # Films for Rank E
 
-Source of the short films in `game/media`: the "Welcome to Python" cutscene (tall and wide) and one intro for each other academy module. The game plays the finished `.mp4` files and does not need anything in this folder.
+Source of the films in `game/media`: the "Welcome to Python" cutscene (tall and wide), one intro for each other academy module, and the teaching films that open a lesson (`teach-<module>-<lesson>.mp4`). To make a new teaching film, follow [LESSON-VIDEOS.md](LESSON-VIDEOS.md). The game plays the finished `.mp4` files and does not need anything in this folder.
 
 - `script.js`: every spoken line, who says it, and the sound effects. Start here to change the words.
+- `lessons.js`: the teaching films, as words and a list of what happens. `teach.js`: the classroom that plays them.
+- `clips.js`: makes a teaching film from ready clips in `clips/`, such as the ones from Google Flow.
+- `portrait.js`: draws the still pictures of Pyro for the game's screens.
 - `voices.py`: records the lines, and measures how open the mouth should be in each frame.
 - `actors.js`: the hunter, Byte and Pyro. `stage.js`: the gate, the hall, light and particles. `film.js`: what happens in every shot.
 - `mix.py`: music and effects, made from plain waves, mixed with the voices. `build.js`: puts it together.
@@ -24,6 +27,8 @@ node build.js                          # all films
 node build.js module-4                 # one film
 node build.js module-4 --still 3,8     # only still pictures at 3 s and 8 s, in build/
 node build.js module-4 --sound         # only the sound, in build/
+node clips.js teach-7-1                # a film made from ready clips
+node portrait.js                       # the pictures of Pyro
 ```
 
 `KOKORO` can point to another folder for the two voice files, and `KOKORO_PYTHON` to another Python.

@@ -7,7 +7,7 @@
   const MAX = 5;
   const app = document.getElementById('app'), hud = document.getElementById('hud'), nav = document.getElementById('nav');
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-  const fresh = () => ({ v: 2, name: '', scarf: 0, xp: 0, bonus: 0, stats: { vit: 0, ins: 0, foc: 0 }, stars: {}, learn: {}, badges: {}, films: {}, lab: '', sound: true, open: false, day: { d: today(), clear: 0, three: 0, quiz: 0, paid: 0 } });
+  const fresh = () => ({ v: 2, name: '', scarf: 0, xp: 0, bonus: 0, stats: { vit: 0, ins: 0, foc: 0 }, stars: {}, learn: {}, aca: 2, badges: {}, films: {}, lab: '', sound: true, open: false, day: { d: today(), clear: 0, three: 0, quiz: 0, paid: 0 } });
 
   // Saved text can come from a pasted code, so every value is checked before use.
   function clean(o) {
@@ -26,6 +26,8 @@
       if (o.badges?.[m]) s.badges[m] = 1;
       if (o.films?.[m]) s.films[m] = 1;
     });
+    // "True and False" became a lesson of its own, so the lesson after it moved on by one.
+    if (o.aca !== 2 && o.learn?.['1-3']) s.learn['1-4'] = 1;
     if (typeof o.lab === 'string') s.lab = o.lab.slice(0, 2000);
     // Saves from before the academy keep every Python gate they could already enter.
     s.free = o.free === true || (!o.learn && Object.keys(s.stars).length > 0);

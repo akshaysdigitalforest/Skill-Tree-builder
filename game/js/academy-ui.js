@@ -5,6 +5,9 @@
   const { MODULES, EXAM, right, level, put, exam } = root.Academy;
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const all = (el, q) => [...el.querySelectorAll(q)];
+  // Colours for code. Text stays exactly the same, only wrapped.
+  const PART = /(#.*)|((?:\bf)?"(?:[^"\\\n]|\\.)*"?|(?:\bf)?'(?:[^'\\\n]|\\.)*'?)|\b(True|False|None)\b|\b(and|as|break|class|continue|def|del|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with)\b|\b(\d+(?:\.\d+)?)\b|([A-Za-z_]\w*)(?=\()/g, HUE = ['', 'c', 's', 'b', 'k', 'n', 'f'];
+  const hl = src => { let o = '', at = 0; for (const x of src.matchAll(PART)) { o += esc(src.slice(at, x.index)); at = x.index + x[0].length; o += `<span class="h-${HUE[x.findIndex((g, i) => i && g !== undefined)]}">${esc(x[0])}</span>`; } return o + esc(src.slice(at)); };
   const run = code => Py.run(code, { __watch: true });
 
   /* ---------- Memory view: draws each variable as what it is ---------- */
@@ -23,12 +26,16 @@
 
   const KEYS = ['    ', ':', '()', '[]', '{}', '"', '=', '.', ',', '_', '#', '%'];
   function editor(box, text, rows, onInput) {
-    box.innerHTML = `<label class="sr" for="src">Your program</label><textarea id="src" class="src-in" rows="${rows}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea><div class="keys" aria-label="Quick keys">${KEYS.map((x, i) => `<button data-k="${esc(x)}" ${i ? '' : 'aria-label="Indent four spaces"'}>${i ? esc(x) : 'indent'}</button>`).join('')}</div>`;
-    const ta = box.querySelector('textarea');
-    ta.value = text;
-    const type = (s, back = 0) => { ta.focus(); ta.setRangeText(s, ta.selectionStart, ta.selectionEnd, 'end'); ta.selectionStart = ta.selectionEnd -= back; onInput?.(); };
-    ta.oninput = () => onInput?.();
+    box.innerHTML = `<label class="sr" for="src">Your program</label><div class="src-box"><pre class="src-in" aria-hidden="true"></pre><textarea id="src" class="src-in" rows="${rows}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div><div class="keys" aria-label="Quick keys">${KEYS.map((x, i) => `<button data-k="${esc(x)}" ${i ? '' : 'aria-label="Indent four spaces"'}>${i ? esc(x) : 'indent'}</button>`).join('')}</div>`;
+    const ta = box.querySelector('textarea'), back = box.querySelector('pre');
+    // The coloured copy sits behind the text you type into. The box grows with the program.
+    ta.paint = () => { back.innerHTML = hl(ta.value) + '\n '; ta.rows = Math.max(rows, ta.value.split('\n').length + 1); back.scrollLeft = ta.scrollLeft; };
+    ta.onscroll = () => { back.scrollLeft = ta.scrollLeft; back.scrollTop = ta.scrollTop; };
+    ta.value = text; ta.paint();
+    const type = (s, back = 0) => { ta.focus(); ta.setRangeText(s, ta.selectionStart, ta.selectionEnd, 'end'); ta.selectionStart = ta.selectionEnd -= back; ta.paint(); onInput?.(); };
+    ta.oninput = () => { ta.paint(); onInput?.(); };
     ta.onkeydown = e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ta.onrun?.(); return; }
       if (e.key !== 'Enter' || e.isComposing) return;
       e.preventDefault();
       const l = ta.value.slice(0, ta.selectionStart).split('\n').pop();
@@ -40,8 +47,9 @@
 
   // An editor, a run button, and a player that steps through the program line by line.
   function bench(box, code, { beep, wait, onRun, tries = [] }) {
-    box.innerHTML = `<div class="b-ed"></div>${tries.length ? `<div class="tries"><b>Try</b>${tries.map((t, i) => `<button data-try="${i}">${t[0]}</button>`).join('')}</div>` : ''}<button class="run">Run</button><div class="b-out" hidden><h2>Screen</h2><pre id="out" aria-live="polite" aria-label="Printed output"></pre><p class="err" role="alert" hidden></p><div class="b-mem"><h2>Inside the memory</h2><div class="scrub"><button data-go="-1" aria-label="One step back">&lsaquo;</button><input type="range" min="0" value="0" aria-label="Step through the program"><button data-go="1" aria-label="One step forward">&rsaquo;</button></div><ol class="code" id="view"></ol><div class="mem"></div></div></div>`;
-    const q = s => box.querySelector(s), ta = editor(q('.b-ed'), code, Math.max(4, code.split('\n').length + 1));
+    box.innerHTML = `<div class="b-in"><div class="b-bar"><b>Your program</b><button class="reset" hidden>Start over</button><button class="run" title="Ctrl + Enter">Run</button></div><div class="b-ed"></div>${tries.length ? `<div class="tries"><b>Try</b>${tries.map((t, i) => `<button data-try="${i}">${t[0]}</button>`).join('')}</div>` : ''}</div><div class="b-side"><p class="b-wait">Press Run. What the program prints appears here, and you can watch what it keeps in memory.</p><div class="b-out" hidden><h2>Screen</h2><pre id="out" aria-live="polite" aria-label="Printed output"></pre><p class="err" role="alert" hidden></p><div class="b-mem"><h2>Inside the memory</h2><div class="scrub"><button data-go="-1" aria-label="One step back">&lsaquo;</button><input type="range" min="0" value="0" aria-label="Step through the program"><button data-go="1" aria-label="One step forward">&rsaquo;</button></div><ol class="code" id="view"></ol><div class="mem"></div></div></div></div>`;
+    const q = s => box.querySelector(s), ta = editor(q('.b-ed'), code, 4, () => { q('.reset').hidden = ta.value === code; });
+    const fill = c => { ta.value = c; ta.paint(); q('.reset').hidden = c === code; };
     let job = 0, res, src;
     const slider = q('input');
     function at(i, old) {
@@ -56,13 +64,13 @@
     async function go(show = true) {
       const me = ++job;
       src = ta.value.replace(/\s+$/, ''); res = run(src);
-      q('.b-out').hidden = false;
+      q('.b-out').hidden = false; q('.b-wait').hidden = true;
       const E = res.error;
       q('.err').textContent = E ? `${E.type} on line ${E.line}: ${E.msg}` : '';
       const n = res.events.length;
       q('.b-mem').hidden = !n;
       if (!n) { q('#out').textContent = '(it did not start)'; q('.err').hidden = false; beep(170); onRun?.(res); return; }
-      q('#view').innerHTML = src.split('\n').map(l => `<li><code>${esc(l) || ' '}</code></li>`).join('');
+      q('#view').innerHTML = src.split('\n').map(l => `<li><code>${hl(l) || ' '}</code></li>`).join('');
       slider.max = n - 1;
       if (show) q('.b-out').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       onRun?.(res);
@@ -70,11 +78,12 @@
       for (let i = 0; i < n - 1; i += hop) { at(i, old); await wait(Math.max(60, Math.min(420, 3600 / n))); if (me !== job || !q('#view')) return; }
       at(n - 1, old); beep(E ? 170 : 620);
     }
-    q('.run').onclick = () => go();
+    q('.run').onclick = ta.onrun = () => go();
+    q('.reset').onclick = () => { job++; fill(code); ta.focus(); beep(300); };
     slider.oninput = () => { job++; at(+slider.value); };
     all(box, '[data-go]').forEach(b => b.onclick = () => { job++; at(Math.max(0, Math.min(res.events.length - 1, +slider.value + +b.dataset.go))); beep(420); });
-    all(box, '[data-try]').forEach(b => b.onclick = () => { ta.value = tries[+b.dataset.try][1]; ta.rows = Math.max(4, ta.value.split('\n').length + 1); go(); });
-    return { set: c => { ta.value = c; }, go };
+    all(box, '[data-try]').forEach(b => b.onclick = () => { fill(tries[+b.dataset.try][1]); all(box, '[data-try]').forEach(x => x.setAttribute('aria-pressed', x === b)); go(); });
+    return { set: fill, go };
   }
 
   /* ---------- Toys: the idea in your hands before the code ---------- */
@@ -138,13 +147,13 @@
     },
   };
   // Which lesson each toy appears in: module, lesson.
-  const WHERE = { '1-2': 'types', '3-1': 'forge', '3-2': 'forge', '3-3': 'slicer', '5-0': 'stairs', '9-0': 'factory' };
+  const WHERE = { '1-3': 'types', '3-1': 'forge', '3-2': 'forge', '3-3': 'slicer', '5-0': 'stairs', '9-0': 'factory' };
 
   /* ---------- One question ---------- */
   // Calls done(ok, why). In an exam there is one go; in practice you go on until it is right.
   function question(box, t, { r, beep, once, done, action }) {
     const why = (ok, text) => `<p class="verdict ${ok ? 'ok' : 'no'}" role="status"><b>${ok ? 'Correct.' : once ? 'Not this time.' : 'Not yet.'}</b> ${esc(text)}</p>`;
-    const code = src => `<ol class="code">${src.split('\n').map(l => `<li><code>${esc(l) || ' '}</code></li>`).join('')}</ol>`;
+    const code = src => `<ol class="code">${src.split('\n').map(l => `<li><code>${hl(l) || ' '}</code></li>`).join('')}</ol>`;
     const slot = () => box.querySelector('#why');
     if (t.q === 'out' || t.q === 'pick') {
       const ans = t.q === 'out' ? right(t) : t.opts[t.right], opts = AI.shuffle(t.q === 'out' ? [ans, ...t.wrong] : t.opts, r);
@@ -181,7 +190,7 @@
     }
     const draw = () => {
       let k = 0;
-      box.innerHTML = `<p class="situation">${esc(t.ask)}</p>${goal}<div id="ed"><ol class="code">${t.code.split('\n').map(l => `<li><code>${(esc(l) || ' ').replace(/___/g, () => { const i = k++; return `<button class="slot ${picks[i] === null ? 'empty' : ''}" data-s="${i}" aria-pressed="${sel === i}" aria-label="Blank ${i + 1}${picks[i] === null ? ', empty' : ''}">${picks[i] === null ? '?' : esc(bank[picks[i]])}</button>`; })}</code></li>`).join('')}</ol><div class="bank">${bank.map((x, i) => `<button data-t="${i}" ${picks.includes(i) ? 'disabled' : ''}>${esc(x)}</button>`).join('')}</div></div><div id="why"></div>`;
+      box.innerHTML = `<p class="situation">${esc(t.ask)}</p>${goal}<div id="ed"><ol class="code">${t.code.split('\n').map(l => `<li><code>${(hl(l) || ' ').replace(/___/g, () => { const i = k++; return `<button class="slot ${picks[i] === null ? 'empty' : ''}" data-s="${i}" aria-pressed="${sel === i}" aria-label="Blank ${i + 1}${picks[i] === null ? ', empty' : ''}">${picks[i] === null ? '?' : esc(bank[picks[i]])}</button>`; })}</code></li>`).join('')}</ol><div class="bank">${bank.map((x, i) => `<button data-t="${i}" ${picks.includes(i) ? 'disabled' : ''}>${esc(x)}</button>`).join('')}</div></div><div id="why"></div>`;
       const redraw = () => { const y = scrollY; draw(); scrollTo(0, y); };
       all(box, '[data-s]').forEach(b => b.onclick = () => { sel = +b.dataset.s; picks[sel] = null; redraw(); });
       all(box, '[data-t]').forEach(b => b.onclick = () => { const i = picks[sel] === null ? sel : picks.indexOf(null); if (i < 0) return; picks[i] = +b.dataset.t; beep(420); sel = Math.max(0, picks.indexOf(null)); redraw(); });
@@ -236,16 +245,32 @@ ${ready || got(m) ? '' : '<button class="plain" id="test">I know this already. T
       $('#all').onclick = path;
     }
 
-    function lesson(m, l) {
+    // The three steps of a lesson: learn it, try it, then a task without help.
+    function steps(m, l, now) {
+      const go = [learn, workshop, practise], names = ['Learn', 'Try', 'Your turn'], first = MODULES[m].lessons[l].teach ? 0 : 1;
+      $('.pegs').insertAdjacentHTML('afterend', `<nav class="steps" aria-label="Steps of this lesson">${names.slice(first).map((n, i) => `<button data-st="${i + first}" ${i + first === now ? 'aria-current="step"' : ''} ${i + first > now && !did(m, l) ? 'disabled' : ''}><i>${i + 1}</i>${n}</button>`).join('')}</nav>`);
+      all(app, '[data-st]').forEach(b => b.onclick = () => +b.dataset.st !== now && go[+b.dataset.st](m, l));
+    }
+    const lesson = (m, l) => MODULES[m].lessons[l].teach ? learn(m, l) : workshop(m, l);
+    function learn(m, l) {
+      const M = MODULES[m], L = M.lessons[l], { board, action } = frame(m, `${M.name}, lesson ${l + 1}`, L.name, '', M.lessons.length + 1, l);
+      steps(m, l, 0);
+      board.innerHTML = `<div class="learn"><div class="screen"></div><section class="points"><h2>Remember this</h2><ol>${L.teach.map(([h, text, ex, bad]) => `<li><h3>${esc(h)}</h3><p>${esc(text)}</p><code${bad ? ' class="bad"' : ''}>${hl(ex)}</code>${bad ? '<span class="sr">This one is a mistake.</span>' : ''}</li>`).join('')}</ol></section></div>`;
+      action('Try it yourself', () => workshop(m, l));
+      Film.inline(board.querySelector('.screen'), m, l, { sound: S().sound, done: () => $('#act')?.classList.add('ready') });
+    }
+    function workshop(m, l) {
       const M = MODULES[m], L = M.lessons[l], toy = WHERE[`${m}-${l}`];
       const { board, action } = frame(m, `${M.name}, lesson ${l + 1}`, L.name, L.say, M.lessons.length + 1, l);
+      steps(m, l, 1);
       board.innerHTML = `${toy ? '<section class="toy"></section>' : ''}<section class="bench"></section>`;
       if (toy) TOYS[toy](board.querySelector('.toy'), { beep });
       const b = bench(board.querySelector('.bench'), L.code, { beep, wait, tries: L.tries, onRun: () => action('Now you try', () => practise(m, l)) });
       did(m, l) ? action('Go to the task', () => practise(m, l)) : action('Run the code', () => b.go());
     }
     function practise(m, l) {
-      const M = MODULES[m], L = M.lessons[l], { board, action } = frame(m, `${M.name}, lesson ${l + 1}`, 'Your turn', '', M.lessons.length + 1, l, () => lesson(m, l));
+      const M = MODULES[m], L = M.lessons[l], { board, action } = frame(m, `${M.name}, lesson ${l + 1}`, 'Your turn', '', M.lessons.length + 1, l);
+      steps(m, l, 2);
       action(null);
       question(board, L.task, { r: Math.random, beep, action, done: () => {
         const first = !did(m, l);
