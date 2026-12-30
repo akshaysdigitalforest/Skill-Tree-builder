@@ -315,7 +315,7 @@
 
   function run(code, host = {}, vars = {}, limit = 3000) {
     const out = [], events = [], globals = Object.assign(Object.create(null), vars);
-    let line = 1, steps = 0, depth = 0, midLine = false;
+    let line = 1, steps = 0, depth = 0, midLine = false, quiet = false;
     const fail = (t, m) => { throw new PyError(t, m, line); };
     const no = (what, v) => fail('TypeError', `${what} ${article(typeName(v))}`);
     const list = v => Array.isArray(v) ? v : v instanceof Tuple || v instanceof View ? v.a : v instanceof Range ? v.range : typeof v === 'string' ? [...v] : v instanceof Dict ? [...v.m.values()].map(p => p[0]) : v instanceof PySet ? [...v.m.values()] : no('a loop cannot walk through', v);
@@ -333,7 +333,8 @@
     const best = (n, sign) => a => { const l = a.length === 1 ? list(a[0]) : a; if (!l.length) fail('ValueError', `${n}() needs at least one value`); return l.reduce((x, y) => order(y, x) * sign > 0 ? y : x); };
     function rounded(x, n) {
       const p = 10 ** n, t = x * p;
-      return Math.abs(t % 1) === 0.5 && Number.isInteger(t * 2) ? 2 * Math.round(t / 2) / p : n > 0 ? Number(x.toFixed(n)) : Math.round(t) / p;
+      // An exact half goes to the even neighbour, and only the full decimal digits show if it is exact.
+      return /^50*$/.test((Math.abs(x).toFixed(Math.min(100, n + 60)).split('.')[1] || '').slice(n)) ? 2 * Math.round(t / 2) / p : n > 0 ? Number(x.toFixed(n)) : Math.round(t) / p;
     }
     const sorted = (l, kw) => { const rev = kw.some(([k, v]) => k === 'reverse' && truth(v)); const s = [...l].map((v, i) => [v, i]).sort((x, y) => (rev ? -1 : 1) * order(x[0], y[0]) || x[1] - y[1]); return s.map(x => x[0]); };
     const TYPES = {
@@ -543,7 +544,9 @@
       const f = ev(x.f, env), a = x.args.map(v => ev(v, env)), kw = x.kw.map(([k, v]) => [k, ev(v, env)]);
       if (f instanceof Bound) return callFn(f.fn, [f.self, ...a], kw, f.cls);
       if (f instanceof Cls) {
-        const o = new Obj(f), init = find(f, '__init__');
+        const o = new Obj(f);
+        o.text = () => show(o, true);
+        const init = find(f, '__init__');
         if (init) callFn(init.fn, [o, ...a], kw, init.cls); else if (a.length) fail('TypeError', `${f.name}() takes no values, because it has no __init__`);
         return o;
       }
@@ -564,11 +567,11 @@
       return r && 'ret' in r ? r.ret : null;
     }
     const seen = v => !(v instanceof Fn || v instanceof Cls || v instanceof Bound);
-    const brief = v => { try { return v instanceof Obj ? `${v.cls.name}(${Object.entries(v.attrs).filter(([, x]) => !(x instanceof Obj)).map(([k, x]) => `${k}=${str(x, true)}`).join(', ')})` : str(v, true); } catch { return '...'; } };
+    const brief = v => { const q = quiet; quiet = true; try { return v instanceof Obj ? `${v.cls.name}(${Object.entries(v.attrs).filter(([, x]) => !(x instanceof Obj)).map(([k, x]) => `${k}=${str(x, true)}`).join(', ')})` : str(v, true); } catch { return '...'; } finally { quiet = q; } };
     function step(l, env) {
       line = l;
       if (++steps > limit) fail('StepLimit', 'this program never stops. Check what should end the loop');
-      if (events.length < 400) events.push({ line: l, vars: Object.entries({ ...globals, ...env }).filter(([, v]) => seen(v)).map(([k, v]) => [k, brief(v)]), out: out.length, world: host.__see ? host.__see() : null });
+      if (events.length < 400 && !quiet) events.push({ line: l, vars: Object.entries({ ...globals, ...env }).filter(([, v]) => seen(v)).map(([k, v]) => [k, brief(v)]), out: out.length, world: host.__see ? host.__see() : null });
     }
     function exec(body, env) {
       for (const s of body) {

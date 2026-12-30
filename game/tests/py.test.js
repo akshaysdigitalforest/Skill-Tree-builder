@@ -4,6 +4,7 @@ const assert = require('node:assert');
 const { spawnSync } = require('node:child_process');
 const Py = require('../js/py.js');
 const PROGRAMS = [
+  ...require('node:fs').readFileSync(require('node:path').join(__dirname, 'programs.txt'), 'utf8').trim().split('\n---\n'),
   'print(7 / 2, 6 / 2, 7 // 2, -7 // 2, -7 % 3, 2 ** 5, 2 ** -1, 7.0 // 2)',
   'print(0.1 + 0.2, 1e0 if False else 3.0, 10 * 1.5, -0.5)'.replace('1e0', '1.0'),
   'print("a" + "b" * 3, [1, "x", 2.0, True, None], \'it\\\'s\', ["it\'s"])',

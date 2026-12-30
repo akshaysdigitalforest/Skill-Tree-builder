@@ -70,6 +70,7 @@
     code = straight(code);
     const count = code.split('\n').filter(s => s.trim() && !s.trim().startsWith('#')).length;
     if (l.max && count > l.max) return { ok: false, early: true, why: `That is ${count} lines. This floor allows ${l.max}.`, runs: [] };
+    if (l.must && !new RegExp(l.must[0]).test(code.replace(/#.*/g, ''))) return { ok: false, early: true, why: l.must[1], runs: [] };
     const runs = [];
     for (const c of l.grid ? [{}] : l.cases) {
       const w = l.grid && world(l.grid);
@@ -77,7 +78,7 @@
       let why = '';
       if (r.error) why = `${r.error.type === 'Crash' ? 'Crash' : r.error.type} on line ${r.error.line}: ${r.error.msg}.`;
       else if (w) why = !w.done() ? 'The program ended, but you are not at the exit.' : w.w.gems.length < w.total ? `You left ${w.total - w.w.gems.length} of ${w.total} gems behind.` : '';
-      else if (r.out.join('\n') !== c.out.join('\n')) why = `It printed ${r.out.length ? r.out.join(', ') : 'nothing'}. It should print ${c.out.join(', ')}.`;
+      else if (r.out.join('\n') !== c.out.join('\n')) why = `It printed ${r.out.length ? r.out.slice(0, 8).join(', ') : 'nothing'}. It should print ${c.out.join(', ')}.`;
       else if (l.ends && Object.entries(l.ends).some(([k, v]) => r.vars[k] !== v)) why = l.endsWhy;
       runs.push({ c, r, ok: !why });
       if (why) return { ok: false, early: !!r.error?.early, why, runs };

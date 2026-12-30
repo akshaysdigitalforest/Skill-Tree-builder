@@ -1,0 +1,251 @@
+s = "  Hello World "
+print(s.strip().upper(), s.lower(), s.replace("l", "L"), s.split(), len(s), s.count("o"), s.find("W"), s.find("zz"))
+---
+s = "python"
+print(s[0], s[-1], s[1:4], s[:2], s[2:], s[::-1], s[-3:], s[::2], s[4:1], s[10:], s[5:0:-2])
+---
+print("a-b-c".split("-"), "+".join(["x", "y"]), "abc".startswith("ab"), "42".isdigit(), "aB".isupper(), "hello world".title(), "ABC".capitalize(), "aB".swapcase(), "Hi" "There")
+---
+s = "cat"
+s[0] = "b"
+---
+print("abc".index("z"))
+---
+print("a".nope())
+---
+print("-".join([1, 2]))
+---
+a = [5, 2, 9]
+a.sort()
+print(a, a.pop(), a, a.index(5))
+a.insert(1, 7)
+a.extend([1, 1])
+a.remove(7)
+a.reverse()
+print(a, a.count(1), sorted(a), sorted(a, reverse=True), a[1:3], a * 2)
+---
+[].pop()
+---
+[1].remove(5)
+---
+[1, 2].append(1, 2)
+---
+t = (1, 2, 3)
+a, b, c = t
+x, y = 1, 2
+x, y = y, x
+print(t, a + c, x, y, (5,), (), t[1:], len(t), 2 in t, t + (4,))
+---
+t = (1, 2)
+t[0] = 5
+---
+a, b = [1, 2, 3]
+---
+d = {"hp": 10, "name": "Nyx"}
+d["hp"] += 5
+d["mp"] = 3
+print(d, d["hp"], d.get("zz"), d.get("zz", 0), "hp" in d, len(d), d.keys(), d.values(), d.items())
+for k, v in d.items():
+    print(k, v)
+for k in d:
+    print(k)
+print(d.pop("hp"), d, list(d), {1: "a", 1.0: "b", True: "c"})
+---
+{"a": 1}["b"]
+---
+{[1]: 2}
+---
+print({}, type({}), {"a": {"b": [1, (2,)]}})
+---
+s = {3, 1, 2, 3}
+s.add(9)
+s.discard(100)
+print(len(s), 3 in s, sorted(s), sorted({1, 2} | {2, 3}), {1, 2} & {2, 3}, {1, 2} - {2, 3}, set(), {1, 2} == {2, 1})
+---
+len({1, [2]})
+---
+{1}.remove(2)
+---
+print(type(3), type(3.0), type("a"), type(True), type([]), type(None), type(3) == int, type(3).__name__, isinstance(3, int), isinstance(True, int), isinstance("a", int))
+---
+print(round(3.7), round(2.5), round(3.14159, 2), round(0.125, 2), round(2.675, 2), round(7, 1), round(-1.5), round(1234.5, 1))
+---
+print(f"{3.14159:.2f} {2:.1f} {10 / 4} {'hi'.upper()}")
+---
+print("a", "b", sep="-", end="!")
+print("c")
+print()
+print("x", end="")
+print("y")
+---
+def hi(name, mark="!"):
+    return name + mark
+print(hi("a"), hi("b", "?"), hi(mark=".", name="c"))
+---
+def f(a, b):
+    return a
+f(1, c=2)
+---
+def f(a):
+    return a
+f(1, a=2)
+---
+def f():
+    return 1, 2
+x, y = f()
+print(f(), x)
+---
+class Hero:
+    team = "E"
+    def __init__(self, name, hp=100):
+        self.name = name
+        self.hp = hp
+    def hit(self, n):
+        self.hp -= n
+        return self.hp
+    def __str__(self):
+        return f"{self.name}: {self.hp}"
+class Mage(Hero):
+    def __init__(self, name):
+        super().__init__(name, 50)
+        self.mp = 9
+    def hit(self, n):
+        return super().hit(n * 2)
+a = Hero("Nyx")
+b = Mage("Orin")
+print(a.hit(30), b.hit(10), a, b, b.mp, a.team, Hero.team, isinstance(b, Hero), isinstance(a, Mage), type(b).__name__, a == a, a == b)
+a.team = "S"
+print(a.team, b.team)
+print([x.name for x in [a, b]])
+---
+class A:
+    pass
+a = A()
+a.x = 5
+print(a.x)
+print(a.y)
+---
+class A:
+    def f():
+        pass
+A().f()
+---
+class A:
+    def __init__(self, x):
+        self.x = x
+A()
+---
+class P:
+    def __repr__(self):
+        return "P!"
+print(P(), str(P()), [P()])
+---
+try:
+    x = int("abc")
+except ValueError:
+    print("bad")
+print("on")
+---
+try:
+    print(1 / 0)
+except ValueError:
+    print("no")
+---
+try:
+    [][1]
+except KeyError:
+    print("k")
+except LookupError:
+    print("l")
+finally:
+    print("f")
+---
+def f():
+    try:
+        return 1
+    finally:
+        print("bye")
+print(f())
+---
+def age(n):
+    if n < 0:
+        raise ValueError("too low")
+    return n
+try:
+    age(-1)
+except ValueError as e:
+    print("Error:", e)
+age(-2)
+---
+try:
+    x = 1
+print(x)
+---
+raise ValueError
+---
+print([x * x for x in range(5) if x % 2 == 0], [a + b for a, b in [(1, 2), (3, 4)]], list(range(3)), tuple("ab"), range(3), dict([("a", 1)]))
+---
+for i, c in enumerate("ab"):
+    print(i, c)
+for a, b in zip([1, 2], "xy"):
+    print(a, b)
+print(list(reversed([1, 2])), list(enumerate("a", 1)))
+---
+x = None
+print(x is None, x is not None, bool(None), bool([]), bool("0"), str(None))
+---
+a = [
+    1,
+    2,
+]
+d = {
+    "k": 1,  # note
+}
+print(a, d)
+---
+print(1,
+  2
+---
+print("a\nb", "tab\t|")
+print(["a\nb"])
+---
+print((1 + 2) * 3, (1, 2) < (1, 3), [1, 2] < [1], sorted(["b", "A", "a"]))
+---
+sorted([1, "a"])
+---
+class A(B):
+    pass
+---
+sum = 5
+print(sum)
+---
+print(max("abc"), min([3, 1]), sum([0.5, 1]), max(2, 7.5), 10 % 3, 2 * 3 ** 2, "a" * 0)
+---
+x = 5
+x.y = 3
+---
+def outer(n):
+    total = 0
+    for i in range(n):
+        if i == 3:
+            return total
+        total += i
+print(outer(2), outer(9))
+---
+a = [1, 2]
+b = a.copy()
+b[0] = 9
+print(a, b, a is b, a == [1, 2])
+---
+while False:
+    pass
+print("%")
+---
+d = {}
+for c in "banana":
+    d[c] = d.get(c, 0) + 1
+print(d, max(d.values()), sorted(d.items()))
+---
+print(1 < 2 == True, not 1 == 2, -7 // 2, 7 % -3, 1.0)
+---
+print("Ab1".isalpha(), "ab".islower(), " x ".lstrip() + "|", " x ".rstrip() + "|", "abc".endswith("bc"), "hello world".split("o"))
