@@ -1,63 +1,45 @@
-/* Makes the films in game/media. Usage: node build.js [film name ...] [--snap]   See README.md. */
-const fs = require('fs'), path = require('path'), { execFileSync, spawnSync } = require('child_process');
-const { films } = require('./films.js');
-const args = process.argv.slice(2), snap = args.includes('--snap'), only = args.filter(a => !a.startsWith('--'));
-const css = fs.readFileSync(path.join(__dirname, 'film.css'), 'utf8'), out = path.join(__dirname, 'build'), media = path.join(__dirname, '../game/media');
-const gsap = require.resolve('gsap/dist/gsap.min.js'), hf = path.join(path.dirname(require.resolve('hyperframes/package.json')), 'dist/cli.js');
-const SHAPES = { wide: { W: 1280, H: 720, cap: 124, fs: 35, k: 0.98 }, tall: { W: 720, H: 1280, cap: 300, fs: 42, k: 0.97 }, small: { W: 960, H: 540, cap: 86, fs: 28, k: 0.76 } };
-const run = (cmd, a, o = {}) => { const r = spawnSync(cmd, a, { encoding: 'utf8', ...o }); if (r.status !== 0) throw new Error(`${cmd} ${a.join(' ')}\n${(r.stdout || '').slice(-1500)}\n${(r.stderr || '').slice(-1500)}`); return r.stdout; };
-const GATE = 'M200 60L232 92L256 84L276 150L304 196L286 262L300 330L268 400L250 500H150L134 400L98 332L112 262L92 200L122 146L132 82L162 94Z';
+/* Makes the films in game/media. Usage: node build.js [film ...] [--still 1.5,4]   See README.md. */
+const fs = require('fs'), path = require('path'), { spawnSync, spawn } = require('child_process');
+const { chromium } = require('playwright');
+const { films, CAST } = require('./script.js');
+const args = process.argv.slice(2), sx = args.indexOf('--still'), still = sx >= 0 ? args[sx + 1] : null, only = args.filter((a, i) => !a.startsWith('--') && (sx < 0 || i !== sx + 1));
+const here = f => path.join(__dirname, f), out = here('build'), media = here('../game/media'), FPS = 24;
+const TTS = process.env.KOKORO || here('kokoro'), PY = process.env.KOKORO_PYTHON || 'python3';
+const SIZE = { tall: [720, 1280], wide: [1280, 720], small: [960, 540] };
+const run = (c, a, o = {}) => { const r = spawnSync(c, a, { encoding: 'utf8', maxBuffer: 1e8, ...o }); if (r.status !== 0) throw new Error(`${c} ${a.join(' ').slice(0, 300)}\n${(r.stdout || '').slice(-900)}\n${(r.stderr || '').slice(-1500)}`); return r.stdout; };
 
-function back(kind, c, W, H) {
-  const rays = `<g fill="#fff" opacity=".13">${[...Array(12)].map((_, i) => { const a = i * Math.PI / 6, p = d => `${W / 2 + Math.cos(a + d) * 1600} ${H * 0.42 + Math.sin(a + d) * 1600}`; return `<path d="M${W / 2} ${H * 0.42}L${p(-0.11)}L${p(0.11)}Z"/>`; }).join('')}</g>`;
-  const s = Math.min(W, H) / 330;
-  return `<svg class="bgr" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${kind === 'rays' ? c : kind === 'ice' ? '#8fdcff' : '#141a33'}"/>${kind === 'rays' ? `<rect width="${W}" height="${H}" fill="#141a33" opacity=".12"/>` : ''}${kind ? rays : ''}${kind === 'gate' ? `<g transform="translate(${W / 2 - 200 * s} ${H * 0.4 - 280 * s}) scale(${s})"><path d="${GATE}" fill="#8fdcff" stroke="#0b0e1c" stroke-width="22" stroke-linejoin="round"/><path d="M150 500L134 400L98 332L112 262L92 200L122 146L132 82L148 90L142 150L116 204L132 264L120 330L154 398L168 500Z" fill="#fff" opacity=".6"/></g>` : ''}</svg>`;
-}
+// The badges come straight from the game's own drawings.
+const win = {}; win.window = win; for (const f of ['ai', 'art', 'art-academy', 'py', 'academy']) new Function('window', 'module', 'globalThis', `with(window){${fs.readFileSync(here(`../game/js/${f}.js`), 'utf8')}}`)(win, undefined, win);
+const BADGES = win.Academy.MODULES.map(m => ({ color: m.color, src: 'data:image/svg+xml;base64,' + Buffer.from(win.Art.badge(m, true, 384).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')).toString('base64') }));
+const font = f => 'data:font/woff2;base64,' + fs.readFileSync(here('fonts/' + f)).toString('base64');
 
-function make(film, shape) {
-  const S = SHAPES[shape], name = shape === 'small' ? film.name : `${film.name}-${shape}`, dir = path.join(out, name);
-  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-  let t = 0; const voice = [], cuts = [], hits = [], shots = [];
-  film.shots.forEach((s, i) => {
-    const wav = path.join(dir, `v${i}.wav`), raw = path.join(dir, `r${i}.wav`);
-    run('pico2wave', ['-l', 'en-GB', '-w', raw, s.speak || s.say]);
-    run('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,highpass=f=90,aecho=0.9:0.6:28:0.18', '-ar', '44100', '-ac', '1', wav]);
-    const len = +run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', wav]);
-    const d = Math.round((0.35 + len + 0.35 + (s.hold || 0)) * 30) / 30;
-    voice.push([t + 0.3, wav]); if (i) cuts.push(t);
-    if (/power3/.test(s.move)) hits.push(t + (/d-1\.[56]/.test(s.move) ? Math.max(0.2, d - (/d-1\.6/.test(s.move) ? 1.6 : 1.5)) + 0.3 : 0.4));
-    if (/bdg/.test(s.move)) hits.push(t + 0.4);
-    shots.push({ ...s, t, d }); t = Math.round((t + d) * 30) / 30;
-  });
-  const plan = path.join(dir, 'plan.json');
-  fs.writeFileSync(plan, JSON.stringify({ length: t, voice, cuts, hits }));
-  run('python3', [path.join(__dirname, 'mix.py'), plan, path.join(dir, 'sound.wav')]);
-  for (const f of ['dela', 'plus']) fs.copyFileSync(path.join(__dirname, 'fonts', f + '.woff2'), path.join(dir, f + '.woff2'));
-  fs.copyFileSync(gsap, path.join(dir, 'gsap.min.js'));
-  const art = S.H - S.cap;
-  fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=${S.W},height=${S.H}"><title>${name}</title><script src="gsap.min.js"></script><style>${css}
-#root{width:${S.W}px;height:${S.H}px}.cap{height:${S.cap}px;font-size:${S.fs}px}.stage{top:${(art - 560) / 2}px;margin-left:-350px;transform:scale(${S.k})}.bgr{height:${S.H}px}</style></head><body>
-<div id="root" data-composition-id="root" data-start="0" data-width="${S.W}" data-height="${S.H}" data-duration="${t}">
-${shots.map((s, i) => `<div class="clip shot" id="s${i}" data-start="${s.t}" data-duration="${s.d}" data-track-index="1">${back(s.bg, film.color, S.W, S.H)}<div class="stage">${s.art}</div><div class="cap"><span>${s.cap || s.say}</span></div></div>`).join('\n')}
-<audio id="snd" src="sound.wav" data-start="0" data-duration="${t}" data-track-index="2" data-volume="1"></audio></div>
-<script>window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
-${shots.map((s, i) => `{const t=${s.t},d=${s.d},q=c=>c.split(",").map(x=>"#s${i} "+x).join(",");${s.move}tl.fromTo("#s${i} .bgr",{scale:1.08},{scale:1,duration:d,ease:"none"},t);}`).join('\n')}
-window.__timelines["root"]=tl;</script></body></html>`);
-  return { name, dir, length: t, shots };
+function plan(film) {
+  const all = film.shots.flatMap(s => s.lines), list = path.join(out, film.name + '.lines.json'); fs.writeFileSync(list, JSON.stringify(all));
+  const files = run(PY, [here('voices.py'), list, path.join(out, 'voices'), path.join(TTS, 'kokoro-v1.0.onnx'), path.join(TTS, 'voices-v1.0.bin')]).trim().split('\n').map(f => JSON.parse(fs.readFileSync(f)));
+  let t = 0, n = 0; const voice = [], sfx = [], cuts = [];
+  const shots = film.shots.map(s => { let at = s.pre; const L = s.lines.map(([who, text], i) => { const v = files[n++]; if (i) at += s.gaps?.[i - 1] ?? 0.32; const a = at; at += v.len; voice.push([t + a, v.wav, who]); return { who, ...CAST[who], a, b: at, p: v.p.map(q => a + q), env: v.env, pieces: text.split(/\s*\|\|?\s*/) }; }); const d = Math.round((at + s.post) * FPS) / FPS; if (t) cuts.push(t); s.sfx(L, d).forEach(([q, k]) => sfx.push([t + q, k])); const r = { id: s.id, title: s.title, num: s.num, t, d, lines: L }; t = Math.round((t + d) * FPS) / FPS; return r; });
+  return { name: film.name, module: film.module, color: BADGES[film.module || 0].color, length: t, shots, voice, sfx, cuts };
 }
+const page = (W, H) => `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Dela;src:url(${font('dela.woff2')})}@font-face{font-family:Plus;font-weight:800;src:url(${font('plus.woff2')})}@font-face{font-family:Mono;font-weight:700;src:local("DejaVu Sans Mono Bold"),local("DejaVuSansMono-Bold")}
+*{margin:0;box-sizing:border-box}body{width:${W}px;height:${H}px;overflow:hidden;background:#0b0e1c;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}#white,#black,#vig{position:absolute;inset:0;pointer-events:none}#white{background:#eaf7ff;opacity:0}#black{background:#0b0e1c;opacity:0}#vig{background:radial-gradient(ellipse at 50% 45%,transparent 55%,#05081899 118%),linear-gradient(transparent 68%,#070a1acc)}
+#cap{position:absolute;left:${H > W ? 36 : W * 0.14}px;right:${H > W ? 36 : W * 0.14}px;bottom:${H > W ? 110 : H * 0.055}px;display:grid;justify-items:${H > W ? 'start' : 'center'};font:800 ${H > W ? 41 : H * 0.05}px/1.32 Plus}#cap b{font:400 ${H > W ? 25 : H * 0.031}px/1 Dela;color:#0b0e1c;padding:.38em .7em .42em;clip-path:polygon(.5em 0,100% 0,calc(100% - .5em) 100%,0 100%);margin-bottom:.35em}#cap span{color:#fff;text-shadow:0 2px 0 #0b0e1c,0 0 14px #0b0e1c,0 0 5px #0b0e1c;text-align:${H > W ? 'left' : 'center'};text-wrap:balance}</style><canvas></canvas><div id="vig"></div><div id="cap"><b></b><span></span></div><div id="white"></div><div id="black"></div>`;
+
 (async () => {
-  fs.mkdirSync(media, { recursive: true });
+  fs.mkdirSync(path.join(out, 'voices'), { recursive: true }); fs.mkdirSync(media, { recursive: true });
+  const js = path.join(out, `film.${process.pid}.js`); require('esbuild').buildSync({ entryPoints: [here('film.js')], bundle: true, outfile: js, logLevel: 'error', nodePaths: [here('node_modules')] });
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   for (const f of films) for (const shape of f.name === 'welcome' ? ['tall', 'wide'] : ['small']) {
-    const n = shape === 'small' ? f.name : `${f.name}-${shape}`;
-    if (only.length && !only.includes(n)) continue;
-    const m = make(f, shape), hyper = a => run('node', [hf, ...a], { cwd: m.dir });
-    if (snap) { hyper(['snapshot', '.', '--at', m.shots.map(s => (s.t + s.d - 0.25).toFixed(2)).join(',')]); console.log(n, m.length + 's'); continue; }
-    hyper(['render', '.', '-o', 'raw.mp4', '-f', '30', '-q', 'standard', '--workers', '1']);
-    // ffmpeg-skill sets the loudness, shrinks the file and checks its own result.
-    const tool = process.env.FFMPEG_SKILL, dest = path.join(media, n + '.mp4');
-    if (tool) console.log(run('node', [tool, 'edit', 'raw.mp4', '-o', 'final.mp4', '--lufs', '-16', '--smaller', '--no-tags'], { cwd: m.dir }).trim().split('\n').slice(0, 4).join(' | '));
-    else run('ffmpeg', ['-v', 'error', '-y', '-i', 'raw.mp4', '-af', 'loudnorm=I=-16:TP=-1.5', '-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '80k', '-movflags', '+faststart', 'final.mp4'], { cwd: m.dir });
-    fs.copyFileSync(path.join(m.dir, 'final.mp4'), dest);
-    console.log(n, m.length + 's', Math.round(fs.statSync(dest).size / 1024) + ' KB');
+    const name = shape === 'small' ? f.name : `${f.name}-${shape}`; if (only.length && !only.includes(name)) continue;
+    const pl = plan(f), [W, H] = SIZE[shape], p = await browser.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', e => console.log(name, e.stack.slice(0, 500)));
+    await p.setContent(page(W, H)); await p.evaluate(b => { window.BADGES = b; }, BADGES); await p.addScriptTag({ path: js }); await p.evaluate(x => { start(x); }, { ...pl, W, H }); await p.waitForFunction('window.ready', null, { timeout: 60000 });
+    if (still) { for (const t of still === 'all' ? pl.shots.flatMap(s => [s.t + s.d * 0.3, s.t + s.d * 0.62, s.t + s.d - 0.2]) : still.split(',').map(Number)) { await p.evaluate(t => draw(t), t); await p.screenshot({ path: path.join(out, `${name}-${t.toFixed(2).padStart(6, '0')}.jpg`), type: 'jpeg', quality: 90 }); } console.log(name, pl.length + 's', pl.shots.map(s => `${s.id}@${s.t.toFixed(1)}`).join(' ')); await p.close(); continue; }
+    const base = path.join(out, name); fs.writeFileSync(base + '.plan.json', JSON.stringify(pl)); run(PY, [here('mix.py'), base + '.plan.json', base + '.mix.wav']);
+    const m = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', base + '.mix.wav', '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' }).stderr, now = +m.slice(m.lastIndexOf('Integrated')).match(/I:\s+(-?[\d.]+)/)[1];
+    run('ffmpeg', ['-v', 'error', '-y', '-i', base + '.mix.wav', '-af', `volume=${(-16 - now).toFixed(2)}dB,alimiter=limit=0.82:level=false`, '-ar', '48000', base + '.wav']); if (args.includes('--sound')) { console.log(name, 'sound', now); await p.close(); continue; }
+    const enc = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', String(FPS), '-i', '-', '-i', base + '.wav', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-shortest', base + '.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] }), done = new Promise(r => enc.on('close', r));
+    const N = Math.round(pl.length * FPS); for (let i = 0; i < N; i++) { await p.evaluate(t => draw(t), i / FPS); const b = await p.screenshot({ type: 'jpeg', quality: 95 }); if (!enc.stdin.write(b)) await new Promise(r => enc.stdin.once('drain', r)); if (i % 120 === 0) console.log(name, `${i}/${N}`); }
+    enc.stdin.end(); if (await done) throw new Error('ffmpeg failed'); await p.close();
+    fs.copyFileSync(base + '.mp4', path.join(media, name + '.mp4')); console.log(name, pl.length + 's', Math.round(fs.statSync(base + '.mp4').size / 1024) + ' KB');
   }
-})();
+  await browser.close(); fs.unlinkSync(js);
+})().catch(e => { console.error(e); process.exit(1); });
