@@ -70,7 +70,7 @@
     code = straight(code);
     const count = code.split('\n').filter(s => s.trim() && !s.trim().startsWith('#')).length;
     if (l.max && count > l.max) return { ok: false, early: true, why: `That is ${count} lines. This floor allows ${l.max}.`, runs: [] };
-    if (l.must && !new RegExp(l.must[0]).test(code.replace(/#.*/g, ''))) return { ok: false, early: true, why: l.must[1], runs: [] };
+    if (l.must && !new RegExp(l.must[0]).test(code.replace(/#.*/g, ''))) return { ok: false, early: true, rule: true, why: l.must[1], runs: [] };
     const runs = [];
     for (const c of l.grid ? [{}] : l.cases) {
       const w = l.grid && world(l.grid);

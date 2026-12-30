@@ -35,7 +35,7 @@
         pick(0, 'What does print do?', ['Sends the page to a paper printer', 'Shows something on the screen', 'Saves the program'], 1, 'It writes to the screen. No paper is involved.'),
         fill(0, 'Print the word: Python', 'print(___)', ['"Python"', 'Python', '#Python'], ['"Python"']),
         pick(2, 'What does Python do with a line that starts with #?', ['Prints it', 'Runs it twice', 'Ignores it'], 2, 'It is a comment, a note for people.'),
-        write(1, 'Print two lines. First: Welcome   Then: hunter', '', 'print("Welcome")\nprint("hunter")')] },
+        write(1, 'Print two lines: Welcome, then hunter.', '', 'print("Welcome")\nprint("hunter")')] },
 
     { name: 'Variables and data types', badge: 'Memory Keeper', icon: 'boxes', color: '#a9ccff', dark: '#345cab',
       pitch: 'Give things a name, and know what kind of thing they are.',
@@ -101,7 +101,7 @@
           task: fill(4, 'Turn the date into pieces and print the year, 2008.', 'date = "14/09/2008"\nparts = date.___("/")\nprint(parts[___])', ['split', 'join', 'find', '2', '3'], ['split', '2']) },
         { name: 'f-strings', say: 'Put an f before the quotes, and anything inside { } is worked out and dropped into the text. It is the easiest way to mix words and values.',
           code: 'name = "Nyx"\nhp = 80\nprint(f"{name} has {hp} hp")\nprint(f"Half is {hp / 2}")', tries: [['Two decimals', 'pi = 3.14159\nprint(f"Pi is about {pi:.2f}")'], ['Forget the f', 'hp = 80\nprint("{hp} hp")']],
-          task: write(5, 'Print: Level 5 mage   Use an f-string with both variables.', 'level = 5\nrole = "mage"\n', 'level = 5\nrole = "mage"\nprint(f"Level {level} {role}")', ['f["\'].*\\{', 'Use an f-string: f"... {level} ..."']) }],
+          task: write(5, 'Print Level 5 mage, using an f-string with both variables.', 'level = 5\nrole = "mage"\n', 'level = 5\nrole = "mage"\nprint(f"Level {level} {role}")', ['f["\'].*\\{', 'Use an f-string: f"... {level} ..."']) }],
       exam: [
         out(1, 's = "Robot"\ns.upper()\nprint(s)', ['ROBOT', 'robot', 'None']),
         out(3, 's = "MACHINE"\nprint(s[-1] + s[0])', ['ME', 'EC', 'NM']),

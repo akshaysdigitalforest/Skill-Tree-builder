@@ -571,7 +571,7 @@
     function step(l, env) {
       line = l;
       if (++steps > limit) fail('StepLimit', 'this program never stops. Check what should end the loop');
-      if (events.length < 400 && !quiet) events.push({ line: l, vars: Object.entries({ ...globals, ...env }).filter(([, v]) => seen(v)).map(([k, v]) => [k, brief(v)]), out: out.length, world: host.__see ? host.__see() : null });
+      if (events.length < 400 && !quiet) events.push({ line: l, vars: Object.entries({ ...globals, ...env }).filter(([, v]) => seen(v)).map(([k, v]) => [k, brief(v)]), out: out.length, world: host.__see ? host.__see() : null, mem: host.__watch ? picture({ ...globals, ...env }) : null });
     }
     function exec(body, env) {
       for (const s of body) {
@@ -615,6 +615,8 @@
       }
       return null;
     }
+    // With host.__watch, every step also keeps a drawing of the variables for the memory view.
+    const picture = vars => { const q = quiet; quiet = true; try { return Object.entries(vars).map(([k, v]) => [k, look(v)]).filter(([, d]) => !d.hidden); } finally { quiet = q; } };
     let error = null;
     try {
       const prog = parse(code);
