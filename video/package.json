@@ -1,0 +1,1 @@
+{ "name": "rank-e-films", "private": true, "description": "Source of the short films in game/media", "dependencies": { "esbuild": "0.28.2", "playwright": "1.63.0", "three": "0.188.0" } }
