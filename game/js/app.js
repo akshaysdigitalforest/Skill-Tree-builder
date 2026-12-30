@@ -1,13 +1,13 @@
 /* Player progress, screens and rewards. Progress is saved on this device only. */
 {
-  const { GATES, QUIZ } = Content, KEY = 'rank-e-v1';
+  const { PARTS, GATES, QUIZ } = Content, KEY = 'rank-e-v1';
   const NAMES = ['Kairo', 'Nyx', 'Sable', 'Juno', 'Orin', 'Astra', 'Riven', 'Tavi', 'Zephyr', 'Isha', 'Dex', 'Mira'];
   const SCARVES = ['#ff5c46', '#ffd24a', '#5fe0b7', '#ff8fc4'];
   const STATS = { vit: ['Vitality', 'One more heart on every floor'], ins: ['Insight', 'One more hint on every floor'], foc: ['Focus', '10% more XP'] };
   const MAX = 5;
   const app = document.getElementById('app'), hud = document.getElementById('hud'), nav = document.getElementById('nav');
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-  const fresh = () => ({ name: '', scarf: 0, xp: 0, bonus: 0, stats: { vit: 0, ins: 0, foc: 0 }, stars: {}, sound: true, open: false, day: { d: today(), clear: 0, three: 0, quiz: 0, paid: 0 } });
+  const fresh = () => ({ v: 2, name: '', scarf: 0, xp: 0, bonus: 0, stats: { vit: 0, ins: 0, foc: 0 }, stars: {}, sound: true, open: false, day: { d: today(), clear: 0, three: 0, quiz: 0, paid: 0 } });
 
   // Saved text can come from a pasted code, so every value is checked before use.
   function clean(o) {
@@ -17,8 +17,10 @@
     s.scarf = num(o.scarf, SCARVES.length - 1);
     s.xp = num(o.xp, 1e6); s.bonus = num(o.bonus, 1e4);
     for (const k in STATS) s.stats[k] = num(o.stats?.[k], MAX);
-    for (let g = 0; g < 6; g++) for (let f = 0; f < 3; f++) { const n = num(o.stars?.[`${g}-${f}`], 3); if (n) s.stars[`${g}-${f}`] = n; }
-    s.sound = o.sound !== false; s.open = o.open === true;
+    // Version 1 had only the six AI gates. They now sit after the four Python gates.
+    const shift = o.v === 2 ? 0 : 4;
+    GATES.forEach((_, g) => { for (let f = 0; f < 3; f++) { const n = num(o.stars?.[`${g - shift}-${f}`], 3); if (n) s.stars[`${g}-${f}`] = n; } });
+    s.sound = o.sound !== false; s.open = o.open === true; s.skip = o.skip === true;
     if (o.day?.d === today()) for (const k of ['clear', 'three', 'quiz', 'paid']) s.day[k] = num(o.day[k], 1);
     return s;
   }
@@ -32,11 +34,13 @@
   const points = () => level(S.xp).l - 1 + S.bonus - Object.values(S.stats).reduce((a, b) => a + b, 0);
   const starsOf = (g, f) => S.stars[`${g}-${f}`] || 0;
   const tamed = g => starsOf(g, 2) > 0;
-  const unlocked = (g, f) => S.open || (g === 0 && f === 0) || (f ? starsOf(g, f - 1) > 0 : tamed(g - 1));
+  const unlocked = (g, f) => S.open || starsOf(g, f) > 0 || (g === 0 && f === 0) || (f ? starsOf(g, f - 1) > 0 : tamed(g - 1));
   const cleared = () => GATES.filter((_, g) => tamed(g)).length;
-  const rank = () => ['E', 'D', 'C', 'B', 'A', 'S', 'Sovereign'][cleared()];
+  // Your rank is the rank of the gate you have earned the right to enter.
+  const rank = () => GATES[GATES.findLastIndex((_, g) => tamed(g)) + 1]?.rank ?? 'Sovereign';
   const nextFloor = () => {
-    for (let g = 0; g < 6; g++) for (let f = 0; f < 3; f++) if (!starsOf(g, f)) return [g, f];
+    const n = GATES.length, from = S.skip ? PARTS[1].from : 0;
+    for (let i = 0, g = from; i < n; i++, g = (g + 1) % n) for (let f = 0; f < 3; f++) if (!starsOf(g, f)) return [g, f];
     return null;
   };
 
@@ -77,7 +81,7 @@
     let pick = '', list = AI.shuffle(NAMES, Math.random).slice(0, 6), sc = 0;
     const draw = () => {
       show(`<div class="hero-art">${Art.scene(GATES[0].color, GATES[0].dark, 0, false, SCARVES[sc])}<h1>Rank E</h1></div>
-<section class="sheet"><p class="lead">Gates have opened across the city. Inside are wild machines that were never trained. Swords do nothing to them. You have to teach them.</p><p>Everyone starts at rank E. Nobody has to stay there.</p>
+<section class="sheet"><p class="lead">Gates have opened across the city. Inside are wild machines that were never trained. Swords do nothing to them.</p><p>First you learn to command machines in Python. Then you teach them to learn. Then you lead a whole team of AIs. Everyone starts at rank E.</p>
 <h2>Choose your hunter name</h2><div class="tiles">${list.map(n => `<button data-n="${n}" aria-pressed="${pick === n}">${n}</button>`).join('')}</div>
 <h2>Choose your scarf</h2><div class="tiles">${SCARVES.map((c, i) => `<button class="sw" data-s="${i}" aria-pressed="${sc === i}" aria-label="Scarf ${i + 1}" style="background:${c}"></button>`).join('')}</div>
 <button class="go" ${pick ? '' : 'disabled'}>Enter the first gate</button></section>`, 'start');
@@ -92,12 +96,14 @@
   /* ---------- Gates ---------- */
   function home() {
     newDay();
-    const n = nextFloor(), g = n ? n[0] : 5, G = GATES[g];
+    const n = nextFloor(), g = n ? n[0] : GATES.length - 1, G = GATES[g];
     show(`<div class="hero-art">${Art.scene(G.color, G.dark, g, !n, SCARVES[S.scarf])}<div class="cap"><h1>${n ? G.name : 'All gates cleared'}</h1><p>${n ? G.intro : 'Every machine follows you now. Go back for the stars you missed.'}</p>${n ? `<button class="go" id="next">Enter: ${G.floors[n[1]].name}</button>` : ''}</div></div>
-<section class="gates">${GATES.map((x, i) => {
+${PARTS.map((P, p) => `<section class="part"><h2>${P.name}</h2><p>${P.text}</p>${p === 0 && !tamed(3) ? '<button class="plain" id="skip">I already know Python. Test me</button>' : ''}</section><section class="gates">${GATES.slice(P.from, PARTS[p + 1]?.from).map((x, k0) => {
+      const i = P.from + k0;
       const open = unlocked(i, 0);
-      return `<article class="gate ${open ? '' : 'locked'}" style="--c:${x.color}"><b class="rk">${x.rank}</b><div><h2>${x.name}</h2><p>${open ? x.topic : `Tame ${GATES[i - 1].machine} to open this gate`}</p>${open ? `<div class="floors">${x.floors.map((f, k) => `<button data-g="${i}" data-f="${k}" ${unlocked(i, k) ? '' : 'disabled'}><span>${f.name}</span><span class="st" aria-label="${starsOf(i, k)} of 3 stars">${[1, 2, 3].map(q => Art.star(starsOf(i, k) >= q)).join('')}</span></button>`).join('')}</div>` : ''}</div></article>`;
-    }).join('')}</section>`, 'home', 'home');
+      return `<article class="gate ${open ? '' : 'locked'}" style="--c:${x.color}"><b class="rk">${x.rank}</b><div><h2>${x.name}</h2><p>${open ? x.topic : `${x.topic}. Tame ${GATES[i - 1].machine} first`}</p>${open ? `<div class="floors">${x.floors.map((f, k) => `<button data-g="${i}" data-f="${k}" ${unlocked(i, k) ? '' : 'disabled'}><span>${f.name}</span><span class="st" aria-label="${starsOf(i, k)} of 3 stars">${[1, 2, 3].map(q => Art.star(starsOf(i, k) >= q)).join('')}</span></button>`).join('')}</div>` : ''}</div></article>`;
+    }).join('')}</section>`).join('')}`, 'home', 'home');
+    if ($('#skip')) $('#skip').onclick = () => play(3, 2);
     if (n) $('#next').onclick = () => play(...n);
     $$('[data-g]').forEach(b => b.onclick = () => play(+b.dataset.g, +b.dataset.f));
   }
@@ -122,7 +128,7 @@
     };
     let last = 'Train and test';
     const api = {
-      board: $('#board'), r: AI.rng(Date.now() % 1e9), say, beep: x => live() && beep(x),
+      board: $('#board'), r: AI.rng(Date.now() % 1e9), scarf: SCARVES[S.scarf], say, beep: x => live() && beep(x),
       // If you leave the floor mid-animation, the promise never settles and the floor simply stops.
       wait: ms => new Promise(ok => setTimeout(() => live() && ok(), matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.min(ms, 120) : ms)),
       action(label, fn) {
@@ -163,15 +169,17 @@
   function reward(g, f, stars) {
     newDay();
     const G = GATES[g], F = G.floors[f], old = starsOf(g, f), was = level(S.xp).l, wasRank = rank(), first = !old;
-    const xp = Math.round((first ? (60 + g * 20) * (f === 2 ? 1.5 : 1) + stars * 15 : 10 + Math.max(0, stars - old) * 15) * (1 + S.stats.foc * 0.1));
+    const xp = Math.round((first ? (60 + g * 10) * (f === 2 ? 1.5 : 1) + stars * 15 : 10 + Math.max(0, stars - old) * 15) * (1 + S.stats.foc * 0.1));
     S.xp += xp; S.stars[`${g}-${f}`] = Math.max(old, stars);
+    if (g === 3 && f === 2 && !tamed(2)) S.skip = true;
     S.day.clear = 1; if (stars === 3) S.day.three = 1;
     save();
+    const part = first && f === 2 ? PARTS.findIndex((P, i) => g === (PARTS[i + 1]?.from ?? GATES.length) - 1) : -1;
     const now = level(S.xp).l, up = rank() !== wasRank, joined = f === 2 && first, n = nextFloor();
     if (now > was) tune([523, 659, 784, 1046, 1318]);
     show(`<section class="sheet result" style="--c:${G.color}">${joined ? `<div class="mid">${Art.machine(g, true, 190)}</div><h1>${G.machine} joins you</h1>` : '<h1>Floor cleared</h1>'}
 <div class="stars" aria-label="${stars} of 3 stars">${[1, 2, 3].map(q => Art.star(stars >= q)).join('')}</div>
-<div class="gain"><p><b>+${xp}</b> XP</p>${now > was ? `<p><b>Level ${now}</b> ${now - was} stat ${now - was === 1 ? 'point' : 'points'} earned</p>` : ''}${up ? `<p><b>Rank ${rank()}</b> ${rank() === 'Sovereign' ? 'The highest there is' : 'Your rank went up'}</p>` : ''}</div>
+<div class="gain"><p><b>+${xp}</b> XP</p>${now > was ? `<p><b>Level ${now}</b> ${now - was} stat ${now - was === 1 ? 'point' : 'points'} earned</p>` : ''}${up ? `<p><b>Rank ${rank()}</b> ${rank() === 'Sovereign' ? 'The highest there is' : 'Your rank went up'}</p>` : ''}${part >= 0 ? `<p><b>${PARTS[part].name.split(':')[0]} complete</b> ${PARTS[part + 1]?.name.split(': ')[1] ? `Next: ${PARTS[part + 1].name.split(': ')[1]}` : 'You lead them all'}</p>` : ''}</div>
 <div class="note"><h2>What you just did</h2><p>${F.lesson}</p></div>
 ${f === 2 ? `<div class="note"><h2>Outside the game</h2><p>${G.real}</p></div><details><summary>See it as Python</summary><pre><code>${esc(G.code)}</code></pre></details>` : ''}
 <button class="go" id="on">${n ? (unlocked(...n) && (n[0] === g) ? `Next: ${GATES[n[0]].floors[n[1]].name}` : 'Continue') : 'Continue'}</button>${stars < 3 ? '<button class="plain" id="again">Replay for three stars</button>' : ''}</section>`, 'end');
@@ -215,7 +223,7 @@ ${D.quiz ? '' : '<button class="plain" id="train">Start training</button>'}<div 
 
   /* ---------- Machines ---------- */
   function team() {
-    show(`<section class="sheet wide"><h1>Your machines</h1><p class="lead">${cleared()} of 6 tamed. Each one remembers what you taught it.</p><div class="team">${GATES.map((x, g) => tamed(g)
+    show(`<section class="sheet wide"><h1>Your machines</h1><p class="lead">${cleared()} of ${GATES.length} tamed. Each one remembers what you taught it.</p><div class="team">${GATES.map((x, g) => tamed(g)
       ? `<article style="--c:${x.color}"><div class="port">${Art.machine(g, true, 130)}</div><h2>${x.machine}</h2><p><b>${x.topic}.</b> ${x.floors[2].lesson}</p><p>${x.real}</p><details><summary>See it as Python</summary><pre><code>${esc(x.code)}</code></pre></details></article>`
       : `<article class="off"><div class="port">${Art.machine(g, false, 130)}</div><h2>Unknown machine</h2><p>Waiting in ${x.name}, rank ${x.rank}.</p></article>`).join('')}</div></section>`, 'page', 'team');
   }
@@ -223,7 +231,7 @@ ${D.quiz ? '' : '<button class="plain" id="train">Start training</button>'}<div 
   /* ---------- Status ---------- */
   function status(msg = '') {
     const p = points(), total = Object.values(S.stars).reduce((a, b) => a + b, 0);
-    show(`<section class="sheet"><h1>Status</h1><dl class="facts"><div><dt>Rank</dt><dd>${rank() === 'Sovereign' ? 'S+' : rank()}</dd></div><div><dt>Level</dt><dd>${level(S.xp).l}</dd></div><div><dt>Stars</dt><dd>${total} of 54</dd></div></dl>
+    show(`<section class="sheet"><h1>Status</h1><dl class="facts"><div><dt>Rank</dt><dd>${rank() === 'Sovereign' ? 'S+' : rank()}</dd></div><div><dt>Level</dt><dd>${level(S.xp).l}</dd></div><div><dt>Stars</dt><dd>${total} of ${GATES.length * 9}</dd></div></dl>
 <h2>${p > 0 ? `${p} stat ${p === 1 ? 'point' : 'points'} to spend` : 'Stats'}</h2>${Object.entries(STATS).map(([k, [n, d]]) => `<div class="stat"><div><b>${n}</b><small>${d}</small></div><span class="pips" aria-label="${S.stats[k]} of ${MAX}">${Array.from({ length: MAX }, (_, i) => `<i class="${i < S.stats[k] ? 'on' : ''}"></i>`).join('')}</span><button data-k="${k}" ${p > 0 && S.stats[k] < MAX ? '' : 'disabled'} aria-label="Raise ${n}">+</button></div>`).join('')}
 <h2>Settings</h2><button class="plain" id="snd">Sound is ${S.sound ? 'on' : 'off'}</button>
 <details ${msg ? 'open' : ''}><summary>For teachers and parents</summary><p>Progress stays on this device. The game has no accounts, collects nothing and uses made-up names.</p>
@@ -247,5 +255,6 @@ ${D.quiz ? '' : '<button class="plain" id="train">Start training</button>'}<div 
     $('#wipe').onclick = e => { if (!sure) { sure = true; e.target.textContent = 'Tap again to erase everything'; return; } S = fresh(); save(); start(); };
   }
 
+  try { history.scrollRestoration = 'manual'; } catch { /* not allowed here */ }
   S.name ? home() : start();
 }

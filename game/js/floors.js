@@ -227,7 +227,7 @@
     const draw = () => {
       const tools = [M.stars && ['star', 'Star +10'], M.warns && ['warn', 'Warning −10']].filter(Boolean);
       html(api.board, `<div class="tools">${tools.map(([t, l]) => `<button data-t="${t}" aria-pressed="${tool === t}">${l}<small>${left(t)} left</small></button>`).join('')}</div>${M.prizes ? `<div class="tools prize"><span>Exit is worth</span>${M.prizes.map(p => `<button data-p="${p}" aria-pressed="${prize === p}">${p}</button>`).join('')}</div>` : ''}
-<div class="maze">${M.grid.flatMap((row, y) => [...row].map((c, x) => c === '#' ? '<div class="cell wall"></div>' : `<button class="cell c${c === '.' ? '' : c}" data-c="${x},${y}" aria-label="Row ${y + 1}, column ${x + 1}${face[c] ? ', ' + face[c] : ''}${put[x + ',' + y] ? ', ' + put[x + ',' + y] : ''}"><i class="heat"></i><span>${face[c] || ''}</span>${put[x + ',' + y] ? `<b class="${put[x + ',' + y]}">${put[x + ',' + y] === 'star' ? '+10' : '−10'}</b>` : ''}</button>`)).join('')}<div class="runner" hidden>${Art.machine(4, true, 60)}</div></div><p class="count" id="ep">Tap a tile to place or remove. Then train Dash.</p>`);
+<div class="maze">${M.grid.flatMap((row, y) => [...row].map((c, x) => c === '#' ? '<div class="cell wall"></div>' : `<button class="cell c${c === '.' ? '' : c}" data-c="${x},${y}" aria-label="Row ${y + 1}, column ${x + 1}${face[c] ? ', ' + face[c] : ''}${put[x + ',' + y] ? ', ' + put[x + ',' + y] : ''}"><i class="heat"></i><span>${face[c] || ''}</span>${put[x + ',' + y] ? `<b class="${put[x + ',' + y]}">${put[x + ',' + y] === 'star' ? '+10' : '−10'}</b>` : ''}</button>`)).join('')}<div class="runner" hidden>${Art.machine(8, true, 60)}</div></div><p class="count" id="ep">Tap a tile to place or remove. Then train Dash.</p>`);
       all(api.board, '[data-t]').forEach(b => b.onclick = () => { tool = b.dataset.t; draw(); });
       all(api.board, '[data-p]').forEach(b => b.onclick = () => { prize = +b.dataset.p; draw(); });
       all(api.board, '[data-c]').forEach(b => b.onclick = () => {
@@ -337,7 +337,7 @@
         api.board.insertAdjacentHTML('beforeend', `<p class="src">${why}</p>`);
         api.beep(560);
         i++;
-        if (i === set.length) return api.win('The throne is empty. It was always waiting for someone who checks.');
+        if (i === set.length) return api.win('I give in. You check everything, and that is why I will follow you.');
         api.action('Next', draw);
       });
     };
